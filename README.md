@@ -24,6 +24,8 @@ Switch the environment on either the simulator or the paired phone, including du
 
 ## Boom flex
 
+The helicopter banks with the local slope at the end of the boom. The rotor shaft stays perpendicular to that end even as the pitch lever tilts the nose forward or back. The simulation uses the upward and inward components of thrust to calculate torque around the hinge. The hook and load hang vertically from the belly. At the upper stop, reduce power below half to start descending.
+
 Compare the arm at 50%, 70% and full power. With the helicopter hovering unloaded the arm is nearly straight. As lift rises the arm bows, its end-to-end reach contracts, and the aircraft moves inward. Reducing power lets it spring back with damped motion. The drive line and collars follow the same arc. The separate flat controller cable exits the front center of the housing.
 
 The [Air Police photo](https://i.ebayimg.com/images/g/CxIAAeSw71ZrIHKv/s-l1600.jpg) and [Night Patrol photo](https://i.ebayimg.com/images/g/EkQAAeSwSg5q2NOa/s-l1600.jpg) show a slight bow at rest. The [original set photo](https://i.ebayimg.com/images/g/dCMAAeSwmaVrIIJe/s-l1600.jpg) shows the control lead separately. These stills cannot establish the magnitude or cause of flex during powered flight. The response uses the player's report of high-power bending. The model conserves arm length and estimates deflection from excess rotor lift, payload, pitch, arm length and centrifugal tension. At full power without cargo or orbital motion, the 60 cm arm bows about 7.9 cm away from the straight line between its ends. This value is an estimate for gameplay.

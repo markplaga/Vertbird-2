@@ -6,6 +6,7 @@ import {
   cm,
   sectionAt,
   span,
+  tipFrame,
 } from "./public/dynamics.mjs";
 assert.equal(radius * cm, 60);
 function run(t, p = 0, loaded = false, fps = 60) {
@@ -50,3 +51,22 @@ assert.ok(Math.abs(loadedBoom.bend) < 0.001);
 console.log(
   "Boom length, attachment, excess lift and relaxation checks passed",
 );
+
+// Recover the tangent independently from two adjacent points on the arc.
+for (const power of [0, 0.5, 0.7, 1]) {
+  for (const pitch of [-1, 0, 1]) {
+    const s = run(power, pitch);
+    const { elevation, bank, forward, inward, up } = tipFrame(s);
+    const [y, z] = sectionAt(1 - 1e-6, s.bend);
+    const tangent = elevation + Math.atan2(-y, span(s.bend) - z);
+    assert.ok(Math.abs(bank - tangent) < 1e-6);
+    assert.ok(
+      Math.abs(up * Math.sin(tangent) - inward * Math.cos(tangent)) < 1e-6,
+    );
+    assert.ok(Math.abs(Math.hypot(forward, up, inward) - 1) < 1e-10);
+    assert.equal(Math.sign(forward), pitch);
+  }
+}
+const full = tipFrame(run(1));
+assert.ok(full.inward > full.up && full.bank > full.elevation);
+console.log("Rotor perpendicularity, inward bank and pitch checks passed");

@@ -115,7 +115,7 @@ import {
   cm,
   radius as R,
   home as start,
-  span,
+  tipFrame,
   initial,
   step,
   hinge,
@@ -285,7 +285,8 @@ for (let side of [-1, 1]) {
   rod(lever, black, [-0.104, 0, 0], [0.104, 0, 0], 0.1);
 }
 const pivot = group(scene, 0, hinge, 0),
-  heli = group(pivot),
+  attachment = group(pivot),
+  heli = group(attachment, 0, -axle, 0),
   arm = group(pivot);
 box(pivot, orange, 0, 0.08, 0, 0.36, 0.34, 0.5, 0.05);
 rod(pivot, metal, [-0.2, 0, 0], [0.2, 0, 0], 0.067);
@@ -710,13 +711,14 @@ const ring = mesh(
   new T.MeshBasicMaterial({ color: 0xff6500 }),
 );
 ring.rotation.x = pi / 2;
-const cable = rod(heli, metal, [0, 0.2, 0], [0, -0.47, 0], 0.012);
+const sling = group(heli, 0, 0.2, 0);
+const cable = rod(sling, metal, [0, 0, 0], [0, -0.67, 0], 0.012);
 const hook = mesh(
-  heli,
+  sling,
   new T.TorusGeometry(0.063, 0.014, 12, 32, pi * 1.55),
   black,
   0,
-  -0.48,
+  -0.68,
   0,
 );
 const applyRoom = makeRooms(scene, ground, sun, $("room"), R);
@@ -814,15 +816,16 @@ function frame(now) {
   const groundHeight = near(start) < 0.12 ? 0.11 : 0;
   const min = groundHeight + (mission ? (phase === 1 ? 0.85 : 0.545) : 0);
   step(state, dt, +$("th").value / 100, +$("pt").value / 100, phase === 1, min);
-  const { angle, h, pitch, power, speed } = state;
+  const { angle, h, power, speed } = state;
   pivot.rotation.y = angle;
   flex(state.bend);
-  const reach = span(state.bend);
-  arm.rotation.x = -Math.asin((h + axle - hinge) / reach);
-  heli.position.set(0, h - hinge, reach * Math.cos(arm.rotation.x));
-  heli.rotation.z = -pitch * 0.38;
-  heli.position.x = -axle * Math.sin(pitch * 0.38);
-  heli.position.y += axle * (1 - Math.cos(pitch * 0.38));
+  const { rise, r, elevation, bank, tilt } = tipFrame(state);
+  arm.rotation.x = -elevation;
+  attachment.position.set(0, rise, r);
+  // The local Z axis runs along the end of the boom. Pitch around it
+  // first, then bank the entire mount, including the rotor and skids.
+  attachment.rotation.set(-bank, 0, -tilt, "XYZ");
+  sling.quaternion.copy(attachment.quaternion).invert();
   sticks[0].rotation.x = (0.5 - $("th").value / 100) * 1.62;
   sticks[1].rotation.x = -$("pt").value * 0.0081;
   rotor.rotation.y += dt * power * 60 * pi;
@@ -849,8 +852,8 @@ function frame(now) {
       Math.abs(speed) < 0.65
     ) {
       phase = 1;
-      heli.add(item);
-      item.position.set(0, -0.85, 0);
+      sling.add(item);
+      item.position.set(0, -1.05, 0);
       item.rotation.y = 0;
     }
     if (

@@ -10,12 +10,36 @@ const requested =
 export const radius =
   ([50, 53.34, 55, 60, 65, 70].includes(requested) ? requested : 60) / cm;
 const limit = hinge - axle + radius * Math.sin((42 * Math.PI) / 180);
+const restHeight = 1.5;
+// Calibrate the motor for a stationary unloaded hover at the starting height.
+const hoverFactor = Math.sqrt(1 - ((restHeight + axle - hinge) / radius) ** 2);
+export function tipFrame(s) {
+  const rise = s.h + axle - hinge;
+  const reach = span(s.bend);
+  const r = Math.sqrt(reach ** 2 - rise ** 2);
+  const elevation = Math.atan2(rise, r);
+  // The arc's tangent at u=1 is one half-bend above the chord.
+  const bank = elevation + s.bend;
+  const tilt = s.pitch * 0.38;
+  const side = Math.cos(tilt);
+  return {
+    rise,
+    r,
+    reach,
+    elevation,
+    bank,
+    tilt,
+    forward: Math.sin(tilt),
+    up: side * Math.cos(bank),
+    inward: side * Math.sin(bank),
+  };
+}
 export function initial() {
   return {
     bend: 0,
     bendRate: 0,
     angle: home,
-    h: 1.5,
+    h: restHeight,
     speed: 0,
     lift: 0,
     pitch: 0,
@@ -31,15 +55,15 @@ export function step(s, dt, throttle, stick, loaded, minimum) {
       (throttle - s.power) *
       (1 - Math.exp(-t / (throttle > s.power ? 0.16 : 0.23)));
     s.pitch += (stick - s.pitch) * (1 - Math.exp(-15 * t));
-    const tilt = s.pitch * 0.38;
-    const rise = s.h + axle - hinge;
-    const r = Math.sqrt(span(s.bend) ** 2 - rise ** 2);
+    const { rise, r, reach, up, inward, forward, tilt } = tipFrame(s);
     const gravity = 981 / cm;
-    const thrust = (gravity * (s.power / 0.5) ** 2) / (loaded ? 1.09 : 1);
-    // Hinge torque includes the pull toward horizontal during fast orbits.
-    const vertical =
-      (thrust * Math.cos(tilt) - gravity) * (r / radius) ** 2 -
-      rise * ((s.speed * r) / radius) ** 2;
+    const thrust =
+      (gravity * hoverFactor * (s.power / 0.5) ** 2) / (loaded ? 1.09 : 1);
+    // Both upward and inward force produce hinge torque. The boom reacts
+    // the component parallel to the chord, so there is no free radial drift.
+    const torque =
+      r * (thrust * up - gravity) + rise * (thrust * inward - r * s.speed ** 2);
+    const vertical = (torque * r) / reach ** 2;
     s.lift +=
       t * (vertical * 0.45 - 2.8 * s.lift - 0.55 * s.lift * Math.abs(s.lift));
     s.h += s.lift * t;
@@ -53,7 +77,7 @@ export function step(s, dt, throttle, stick, loaded, minimum) {
     }
     // Excess rotor lift loads the strip. Centrifugal tension limits its bow.
     // Coefficients are estimates, not measured material properties.
-    const excess = (thrust * Math.cos(tilt)) / gravity - 1;
+    const excess = (thrust * Math.cos(tilt)) / (gravity * hoverFactor) - 1;
     const load = Math.max(-0.12, Math.min(1, excess / 2.65));
     const target =
       (0.54 * load * (radius / 8) ** 1.4) / (1 + 0.12 * s.speed ** 2);
@@ -62,7 +86,7 @@ export function step(s, dt, throttle, stick, loaded, minimum) {
       t * (omega ** 2 * (target - s.bend) - 1.08 * omega * s.bendRate);
     s.bend += t * s.bendRate;
     const grounded = s.h <= minimum + 0.005;
-    const drive = grounded ? 0 : (thrust * Math.sin(tilt)) / r;
+    const drive = grounded ? 0 : (thrust * forward) / r;
     s.speed +=
       t *
       (drive +
