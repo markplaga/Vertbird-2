@@ -166,7 +166,6 @@ export function buildWorld(i, R, g, air, item, paint) {
           0.035,
         );
       box(item, orange, 0, 0.16, 0, 0.77, 0.07, 0.32);
-      ball(item, white, -0.24, 0.26, 0, 0.11, 0.1, 0.1);
     }
     if (i === 12) {
       for (let a of [-1.2, 1, 1.31]) {

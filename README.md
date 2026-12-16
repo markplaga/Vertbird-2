@@ -10,13 +10,13 @@ Run `npm ci` and `npm start` with Node 22 or newer. Open http://localhost:8080 o
 
 - Tap **Start with sound** or **Pair remote** on the simulator to start the motor on the pad. W/S change throttle. Raise power a little above 50% to lift off. Around 50% holds altitude after the rotor settles. Hold D or A to tilt forward or backward. Release to coast. Both sliders support touch.
 - Drag to orbit and scroll to zoom in the starting view. The camera button cycles through automatic, overhead and chase views. The speaker button mutes or restores motor sound. Audio plays on the simulator device.
-- Each of the 12 missions starts with three orange pickup rings. Choose any load, slow down and lower the hook to attach it. Climb above the destination, line up with the green ring and gently lower the load. If the hook catches a deck edge, climb before moving forward. Each delivery stays in its own spot. The timer stops after the third delivery. Free flight has no objectives.
+- Each of the 12 missions starts with three orange pickup rings. Choose any orange ring and line up the hook just behind the cabin with the top of the handle. Slow down, lower the open hook to the crossbar and lift away. If the hook folds, climb a little and try again. Climb above the destination, line up with the green ring and gently lower the load. If the hook catches a deck edge, climb before moving forward. Each delivery stays in its own spot. The timer stops after the third delivery. Free flight has no objectives.
 - Try [Paramedic Rescue](https://markplaga.github.io/Vertbird-2/docs/?set=7&room=6) to ferry supplies from three boats to the hospital roof. The overhead camera helps align the hook. The phone shows the same instructions and delivery count during fullscreen flight.
 
 | Mission | Cargo | Destination |
 | --- | --- | --- |
-| Capsule recovery | Capsules | Recovery ship |
-| Rescue ship | Life rings | Rescue ship |
+| Capsule recovery | Capsules and an astronaut | Recovery ship |
+| Rescue ship | Life rings and a survivor | Rescue ship |
 | Okanagan logging | Log bundles | Sawmill |
 | Night patrol | Beacons | Light station |
 | Air police | Patrol cars | Police garage |
@@ -27,6 +27,10 @@ Run `npm ci` and `npm start` with Node 22 or newer. Open http://localhost:8080 o
 | Lunar expedition | Samples | Lunar lab after climbing to 28 cm |
 | Orbital salvage | Satellites | Space dock after climbing to 18 cm |
 | Desert rally | Fuel drums | Pit lane |
+
+## Pickup handles
+
+The [seated astronaut](https://i.ebayimg.com/images/g/ca0AAeSwLdhq0SUw/s-l1600.jpg) and the [patrol car](https://i.ebayimg.com/images/g/18oAAeSwt9VorI8Z/s-l1600.jpg) inspired the hand-held wire hoops and rear-mounted car arches. The other fittings are adaptations for the simulator, including lifting straps around the logs and a hoop across the stretcher rails. Each load hangs from the top of its handle. A small alignment tolerance helps the hook catch as it passes the crossbar.
 
 ## Motor and startup
 

@@ -13,7 +13,8 @@ import {
   yellow,
   mat,
 } from "./scenery.mjs";
-import { mountHeight, payloadDepth } from "./hook.mjs";
+import { rigCargo } from "./cargo.mjs";
+import { mountHeight, hookSeat } from "./hook.mjs";
 import { cm } from "./dynamics.mjs";
 
 // Angles are absolute so the landing sites line up with the scenery on the rim.
@@ -119,7 +120,8 @@ export function createRoute(i, R, model, sling, drift, label) {
   const slots = [-1.18, 1.18, 0];
   const loads = positions.map((a, k) => {
     const source = group(root),
-      item = model.clone(),
+      load = rigCargo(i, k, model, label),
+      item = load.item,
       y = i === 7 ? 0.35 : i === 8 ? 0.23 : 0.04;
     source.add(item);
     if (i === 7) {
@@ -128,7 +130,15 @@ export function createRoute(i, R, model, sling, drift, label) {
       box(source, glass, -0.82, 0.52, 0, 0.38, 0.08, 0.83);
     } else if (i === 8) cyl(source, mat(0x8b7058), 0, y / 2, 0, 0.66, y, 0.82);
     const ring = marker(source, amber, y + 0.038, 0.54);
-    return { a, source, item, y, ring, k };
+    return {
+      ...load,
+      a,
+      source,
+      y,
+      ring,
+      k,
+      depth: load.anchor.y - hookSeat.y - mountHeight,
+    };
   });
   let held, count, time, cleared;
   function move() {
@@ -162,27 +172,40 @@ export function createRoute(i, R, model, sling, drift, label) {
         level = Math.max(level, l.y);
     return level;
   }
-  function update(s, dt) {
+  const local = new T.Vector3();
+  function aligned(l) {
+    if (!l.ring.visible) return false;
+    // Compare the center of the actual handle to the inside of the hook.
+    // Both are transformed through the arm, so pitch and boom flex count.
+    local.copy(l.anchor);
+    l.item.localToWorld(local);
+    sling.worldToLocal(local).sub(hookSeat);
+    return (
+      Math.abs(local.x) < 0.235 &&
+      Math.abs(local.z) < 0.25 &&
+      Math.abs(local.y) < 0.18
+    );
+  }
+  function update(s, dt, fold = 0) {
     if (count === loads.length) return;
     time += dt;
     move();
     const slow = Math.abs(s.speed) < 0.65;
     if (!held) {
-      const l = loads.find(
-        (l) => l.ring.visible && distance(s.angle, l.angle) < 0.62,
-      );
-      if (!l || !slow || s.h < l.y + 0.6 || s.h > l.y + 1.02) return;
+      if (!slow || Math.abs(fold) > 0.12) return;
+      const l = loads.find(aligned);
+      if (!l) return;
       held = l;
       cleared = !clearance;
       sling.add(l.item);
-      l.item.position.set(0, -mountHeight - payloadDepth, 0);
+      l.item.position.copy(hookSeat).sub(l.anchor);
     } else {
       if ((s.h - 0.11) * cm >= clearance) cleared = true;
       if (
         !cleared ||
         !slow ||
         distance(s.angle, angle + Math.atan2(slots[count], R)) > 0.56 ||
-        s.h > height + 1.18
+        s.h > height + held.depth + 0.25
       )
         return;
       site.add(held.item);
@@ -204,8 +227,11 @@ export function createRoute(i, R, model, sling, drift, label) {
         time.toFixed(1) +
         " s · Reset to retry"
       );
+    const targets = [
+      ...new Set(loads.filter((l) => l.ring.visible).map((l) => l.label)),
+    ];
     const action = !held
-      ? "Orange · Pick up " + label
+      ? "Orange · Hook " + targets.join(" or ")
       : !cleared
         ? "Lift above " + clearance + " cm"
         : "Green · Lower onto " + name;
@@ -219,6 +245,9 @@ export function createRoute(i, R, model, sling, drift, label) {
     update,
     goal,
     floor,
+    get depth() {
+      return held?.depth ?? 0;
+    },
     get loaded() {
       return !!held;
     },

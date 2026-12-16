@@ -50,14 +50,32 @@ clearSightline(city, new T.Vector3(0, 15, 0), focus);
 assert.equal(hospital.visible, true);
 
 import { createRoute, routes } from "./public/deliveries.mjs";
-import { home } from "./public/dynamics.mjs";
+import { cargoModels } from "./public/cargo.mjs";
+import { hookSeat, mountHeight, mountX } from "./public/hook.mjs";
+import { home, axle, hinge } from "./public/dynamics.mjs";
 for (const length of [50, 53.34, 55, 60, 65, 70]) {
   const R = length / 7.5;
+  const models = cargoModels(routes);
   for (let mode = 1; mode < routes.length; mode++) {
     const sling = new T.Group();
-    const route = createRoute(mode, R, new T.Group(), sling, 0.12, "cargo");
+    buildWorld(mode, R, new T.Group(), new T.Group(), models[mode], orange);
+    const route = createRoute(mode, R, models[mode], sling, 0.12, "cargo");
     const [, angle, height, , clearance] = routes[mode];
-    const fly = (angle, h, speed = 0) => route.update({ angle, h, speed }, 0);
+    const fly = (angle, h, speed = 0, fold = 0) => {
+      sling.rotation.y = angle;
+      // At neutral pitch the straight arm still banks as the tip rises.
+      const rise = h + axle - hinge;
+      const bank = Math.asin(rise / R);
+      sling.position
+        .set(
+          mountX,
+          h + axle + (mountHeight - axle) * Math.cos(bank),
+          R * Math.cos(bank) + (axle - mountHeight) * Math.sin(bank),
+        )
+        .applyEuler(sling.rotation);
+      route.update({ angle, h, speed }, 0, fold);
+    };
+    const approach = (l) => l.angle + (l.anchor.x - mountX - hookSeat.x) / R;
     const homeBase = route.floor(home);
     assert.equal(homeBase, 0);
     for (const index of [2, 0, 1]) {
@@ -65,24 +83,38 @@ for (const length of [50, 53.34, 55, 60, 65, 70]) {
       const load = route.loads[index];
       assert.ok(load.ring.visible);
       assert.equal(route.floor(load.angle), load.y);
-      fly(load.angle, load.y + 1.4);
-      fly(load.angle, load.y + 0.74, 1);
+      assert.equal(load.handle.parent, load.item);
+      assert.ok(
+        load.handle.geometry.parameters.path
+          .getPoint(0.5)
+          .distanceTo(load.anchor) < 1e-6,
+      );
+      const pickup = approach(load),
+        h = load.y + load.depth;
+      fly(pickup, h + 0.4);
+      fly(pickup, h, 1);
+      fly(pickup, h, 0, 1.2);
+      fly(pickup + 0.4 / R, h);
       assert.equal(route.loaded, false);
-      fly(load.angle, load.y + 0.74);
+      fly(pickup, h);
       assert.equal(sling.children[0], load.item);
+      assert.ok(
+        load.item.position.clone().add(load.anchor).distanceTo(hookSeat) < 1e-6,
+      );
+      assert.equal(route.depth, load.depth);
       const n = route.delivered;
       fly(home, 0.96);
       assert.equal(route.delivered, n);
       const dest = angle + Math.atan2([-1.18, 1.18, 0][n], R);
       assert.equal(route.floor(dest), height + 0.02);
       if (clearance) {
-        fly(dest, height + 1);
+        fly(dest, height + load.depth + 0.1);
         assert.equal(route.delivered, n);
       }
       fly(dest, 4.2);
-      fly(dest, height + 1, 1);
+      fly(dest, height + load.depth + 0.1, 1);
       assert.equal(route.delivered, n);
-      fly(dest, height + 1);
+      fly(dest, height + load.depth + 0.1);
       assert.equal(route.delivered, n + 1);
       assert.equal(load.item.parent, route.site);
       assert.equal(load.item.position.y, height + 0.025);
@@ -90,7 +122,7 @@ for (const length of [50, 53.34, 55, 60, 65, 70]) {
     assert.equal(new Set(route.loads.map((l) => l.item.position.x)).size, 3);
     assert.match(route.goal(), /3\/3 delivered/);
     route.reset();
-    fly(route.loads[1].angle, route.loads[1].y + 0.72);
+    fly(approach(route.loads[1]), route.loads[1].y + route.loads[1].depth);
     assert.ok(route.loaded);
     route.reset();
     assert.equal(sling.children.length, 0);

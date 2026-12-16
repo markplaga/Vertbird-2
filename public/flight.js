@@ -468,32 +468,8 @@ heli.traverse((o) => {
   if (o.material === white) o.material = stripe;
 });
 const addons = sets.map(() => group(heli));
-const cargo = sets.map((_, i) => (i ? group(scene) : null));
-cyl(cargo[1], white, 0, 0.16, 0, 0.105, 0.29, 0.24);
-cyl(cargo[1], orange, 0, 0.33, 0, 0.11, 0.07);
-cyl(cargo[1], black, 0, 0.055, 0, 0.25, 0.08);
-for (let i = 0; i < 12; i++) {
-  let g = group(cargo[2]);
-  g.rotation.y = (i * pi) / 6;
-  mesh(
-    g,
-    new T.TorusGeometry(0.23, 0.078, 16, 10, pi / 6),
-    i % 3 ? orange : white,
-    0,
-    0.08,
-    0,
-  ).rotation.x = pi / 2;
-}
-for (let z of [-0.12, 0.12, 0])
-  rod(
-    cargo[3],
-    mat(0x965124),
-    [-0.4, z ? 0.12 : 0.31, z],
-    [0.4, z ? 0.12 : 0.31, z],
-    0.115,
-  );
-box(cargo[4], yellow, 0, 0.14, 0, 0.42, 0.28, 0.36);
-box(cargo[4], black, 0, 0.14, 0, 0.078, 0.29, 0.37);
+import { cargoModels } from "./cargo.mjs";
+const cargo = cargoModels(sets);
 import { createRoute } from "./deliveries.mjs";
 const courses = [];
 import { buildHook, mountHeight, mountX, landingHeight } from "./hook.mjs";
@@ -555,7 +531,6 @@ function reset() {
   stripe.color.set([2, 7].includes(mission) ? 0xe0250e : 0xf8f5ef);
   route = null;
   if (mission) {
-    cargo[mission].removeFromParent();
     if (!courses[mission]) {
       courses[mission] = createRoute(
         mission,
@@ -608,7 +583,7 @@ function frame(now) {
   prev = now;
   const groundHeight = surfaceHeight();
   const approachSpeed = state.speed;
-  const min = landingHeight(groundHeight, route?.loaded);
+  const min = landingHeight(groundHeight, route?.depth);
   const previousAngle = state.angle;
   if (started)
     step(
@@ -623,7 +598,7 @@ function frame(now) {
   if (
     route &&
     route.floor(state.angle) > groundHeight + 0.1 &&
-    state.h < landingHeight(route.floor(state.angle), route.loaded)
+    state.h < landingHeight(route.floor(state.angle), route.depth)
   ) {
     state.angle = previousAngle;
     state.speed = 0;
@@ -649,7 +624,7 @@ function frame(now) {
   rotor.rotation.y = state.rotorPhase;
   tail.rotation.z += dt * power * 127;
   sound(power);
-  if (started) route?.update(state, dt);
+
   const pinHeight =
     rise +
     hinge +
@@ -661,6 +636,7 @@ function frame(now) {
     dt,
     route?.loaded,
   );
+  if (started) route?.update(state, dt, pickup.hook.rotation.z);
   $("goal").textContent = route?.goal() ?? "";
   if (camera === 1) {
     orbit.target.set(0, 0, R * 0.42);

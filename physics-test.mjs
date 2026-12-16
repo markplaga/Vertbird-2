@@ -100,7 +100,7 @@ for (const direction of [-1, 1])
       rig.reset();
       const state = { ...initial(), h: deck + 1.1, speed: direction * 0.28 };
       for (let frame = 0; frame < fps; frame++) {
-        step(state, 1 / fps, 0.32, 0, false, landingHeight(deck, false));
+        step(state, 1 / fps, 0.32, 0, false, landingHeight(deck));
         const clearance = state.h + mountHeight - deck;
         rig.update(clearance, state.speed, 1 / fps, false);
         const a = rig.hook.rotation.z;
@@ -128,7 +128,7 @@ for (const direction of [-1, 1])
       assert.ok(Math.abs(rig.hook.rotation.z) < 0.001);
       rig.update(mountHeight, direction, 1 / fps, true);
       assert.equal(rig.hook.rotation.z, 0);
-      assert.ok(landingHeight(deck, true) > deck);
+      assert.ok(landingHeight(deck, 1.2) > deck);
     }
 console.log(
   "Forward and reverse hook folding, skid touchdown, lift-off and payload clearance passed",

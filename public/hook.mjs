@@ -5,9 +5,10 @@ import { group, mesh, rod, metal, black, mat } from "./scenery.mjs";
 // Local +X points toward the nose, in the direction of increasing orbit angle.
 export const mountHeight = 0.12,
   mountX = -0.245;
-export const payloadDepth = 0.85;
-export function landingHeight(surface, loaded) {
-  return surface + (loaded ? payloadDepth : 0);
+// Center of a wire resting inside the curved tip, in hinge coordinates.
+export const hookSeat = new T.Vector3(-0.017, -0.636, 0);
+export function landingHeight(surface, depth = 0) {
+  return surface + depth;
 }
 export function buildHook(heli) {
   const sling = group(heli, mountX, mountHeight, 0);
