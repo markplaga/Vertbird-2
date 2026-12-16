@@ -70,3 +70,22 @@ for (const power of [0, 0.5, 0.7, 1]) {
 const full = tipFrame(run(1));
 assert.ok(full.inward > full.up && full.bank > full.elevation);
 console.log("Rotor perpendicularity, inward bank and pitch checks passed");
+
+import { resonance, vibratingPose } from "./public/dynamics.mjs";
+const startup = { ...initial(), power: 0, h: 0.11 };
+assert.equal(resonance(0), 0);
+assert.equal(resonance(0.5), 0);
+assert.equal(resonance(1), 0);
+let minRoll = 0,
+  maxRoll = 0;
+for (let i = 0; i < 240; i++) {
+  step(startup, 1 / 120, 0.5, 0, false, 0.11);
+  const pose = vibratingPose(startup);
+  const deviation = pose.bend - startup.bend;
+  minRoll = Math.min(deviation, minRoll);
+  maxRoll = Math.max(deviation, maxRoll);
+  assert.ok(pose.h >= 0.11);
+}
+assert.ok(minRoll < -0.04 && maxRoll > 0.04);
+assert.equal(vibratingPose(startup), startup);
+console.log("Startup rocking and stabilization passed");

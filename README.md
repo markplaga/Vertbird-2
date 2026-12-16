@@ -8,9 +8,13 @@ An unofficial 3D tabletop helicopter simulator with a pivoting boom, two proport
 
 Run `npm ci` and `npm start` with Node 22 or newer. Open http://localhost:8080 on a WebGL 2 capable browser. The bundled static site in `docs/` also works with GitHub Pages configured for either main / (root) or main /docs.
 
-- Start in a hover. W/S change throttle. Around 50% holds altitude after the rotor settles. Hold D or A to tilt forward or backward. Release to coast. Both sliders support touch.
-- Drag to orbit and scroll to zoom in the starting view. The camera button cycles through automatic, overhead and chase views. The music button enables synthesized motor sound.
+- Tap **Start with sound** or **Pair remote** on the simulator to start the motor on the pad. W/S change throttle. Raise power a little above 50% to lift off. Around 50% holds altitude after the rotor settles. Hold D or A to tilt forward or backward. Release to coast. Both sliders support touch.
+- Drag to orbit and scroll to zoom in the starting view. The camera button cycles through automatic, overhead and chase views. The speaker button mutes or restores motor sound. Audio plays on the simulator device.
 - Pick a mission to start the timer. Fly toward the small orange ring, release pitch to slow down and lower the hook until the cargo attaches. Raise throttle and return to H. Slow down and lower the load for automatic delivery. Reset retries the current mode.
+
+## Motor and startup
+
+The first local interaction unlocks browser audio. Reset replays the spin-up with the throttle preset to 50%. Try holding 20–25% power to see low-speed vibration, then advance the throttle. The motor whine, blade pulses, air noise and rattle are synthesized from rotor speed. The rocking follows rotor phase. It peaks near 432 RPM and fades by 864 RPM. The frequencies and amplitude are estimates based on the reported behavior. No YouTube audio is embedded.
 
 ## Places to fly
 

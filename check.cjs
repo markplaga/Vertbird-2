@@ -11,8 +11,27 @@ const { chromium } = require("playwright");
     let ctx = await b.newContext({ viewport: { width: 520, height: 360 } });
     let p = await ctx.newPage();
     p.on("pageerror", console.error);
-    await p.goto("http://localhost:8092/?relay=ws://localhost:8092/ws");
-    await p.waitForTimeout(400);
+    await p.addInitScript(() => {
+      const original = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function (target, ...args) {
+        if (target instanceof AudioDestinationNode) {
+          const meter = this.context.createAnalyser();
+          original.call(this, meter);
+          window.rms = () => {
+            const samples = new Float32Array(meter.fftSize);
+            meter.getFloatTimeDomainData(samples);
+            return Math.sqrt(
+              samples.reduce((sum, v) => sum + v * v, 0) / samples.length,
+            );
+          };
+        }
+        return original.call(this, target, ...args);
+      };
+    });
+    await p.goto("http://localhost:8092/?room=3&relay=ws://localhost:8092/ws");
+    await p.waitForFunction(
+      () => document.querySelector("#rpm").textContent === "0 RPM",
+    );
     await p.evaluate(() => {
       const m = document.getElementById("mode");
       if (m.length !== 13) throw Error("Missing playsets");
@@ -21,7 +40,14 @@ const { chromium } = require("playwright");
         m.onchange();
       }
     });
-    await p.evaluate(() => document.querySelector("#pair").click());
+    await p.locator("#pair").click();
+    await p.waitForFunction(
+      () =>
+        window.rms?.() > 0.01 &&
+        document.querySelector("#sound").getAttribute("aria-pressed") ===
+          "true",
+    );
+    console.log("Motor output RMS", await p.evaluate(() => window.rms()));
     let r = await b.newPage({ viewport: { width: 390, height: 840 } });
     await p.waitForFunction(() => document.querySelector("#link").href);
     await r.goto(await p.locator("#link").getAttribute("href"));
@@ -38,9 +64,19 @@ const { chromium } = require("playwright");
         ),
     );
     await r.waitForSelector("#restore");
-    await r.selectOption("#room", { index: 3 });
+    await r.click("#audio");
     await p.waitForFunction(
-      () => document.getElementById("room").selectedIndex === 3,
+      () =>
+        window.rms() < 0.0001 &&
+        document.querySelector("#sound").getAttribute("aria-pressed") ===
+          "false",
+    );
+    await r.click("#audio");
+    await p.waitForFunction(() => window.rms() > 0.01);
+    console.log("Remote mute and unmute passed");
+    await r.selectOption("#room", { index: 0 });
+    await p.waitForFunction(
+      () => document.getElementById("room").selectedIndex === 0,
     );
     await r.selectOption("#choose", { index: 2 });
     await p.waitForFunction(

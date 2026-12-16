@@ -36,6 +36,7 @@ export function tipFrame(s) {
 }
 export function initial() {
   return {
+    rotorPhase: 0,
     bend: 0,
     bendRate: 0,
     angle: home,
@@ -51,9 +52,16 @@ export function step(s, dt, throttle, stick, loaded, minimum) {
   for (let i = 0; i < n; i++) {
     const t = dt / n;
     // Drive spring and motor take longer to wind down than to spin up.
+    const previousPower = s.power;
     s.power +=
       (throttle - s.power) *
-      (1 - Math.exp(-t / (throttle > s.power ? 0.16 : 0.23)));
+      (1 -
+        Math.exp(
+          -t / (throttle > s.power ? (s.power < 0.35 ? 0.52 : 0.16) : 0.23),
+        ));
+    s.rotorPhase =
+      (s.rotorPhase + t * 30 * Math.PI * (previousPower + s.power)) %
+      (2 * Math.PI);
     s.pitch += (stick - s.pitch) * (1 - Math.exp(-15 * t));
     const { rise, r, reach, up, inward, forward, tilt } = tipFrame(s);
     const gravity = 981 / cm;
@@ -109,4 +117,24 @@ export function sectionAt(u, bend) {
   const length = radius * u * sinc(u * bend);
   const a = (u - 1) * bend;
   return [length * Math.sin(a), length * Math.cos(a)];
+}
+
+// A lightly balanced rotor excites the flexible mount most during run-up.
+export function resonance(power) {
+  const x = Math.max(0, Math.min(1, power / 0.48));
+  return 16 * x * x * (1 - x) * (1 - x);
+}
+export function vibratingPose(s) {
+  const amount = resonance(s.power);
+  if (!amount) return s;
+  const phase = s.rotorPhase;
+  const roll = 0.061 * amount * Math.sin(phase);
+  const rock = 0.044 * amount * Math.cos(phase);
+  return {
+    ...s,
+    angle: s.angle + (0.063 * amount * Math.sin(phase + 0.45)) / radius,
+    h: s.h + 0.31 * Math.abs(roll) + 0.48 * Math.abs(rock),
+    bend: s.bend + roll,
+    pitch: s.pitch + rock / 0.38,
+  };
 }

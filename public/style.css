@@ -344,3 +344,28 @@ body.immersive canvas {
     margin-top: 4px;
   }
 }
+#startMotor {
+  position: fixed;
+  left: 50%;
+  bottom: calc(4vh + 142px);
+  transform: translateX(-50%);
+  font: bold 15px Arial;
+  background: #ffb862;
+  color: #171717;
+  padding: 0 20px;
+  white-space: nowrap;
+}
+.immersive #startMotor {
+  display: none;
+}
+@media (max-width: 700px) {
+  #startMotor {
+    bottom: calc(2vh + 112px);
+  }
+}
+@media (max-height: 530px) {
+  #startMotor {
+    bottom: calc(1vh + 86px);
+    height: 34px;
+  }
+}

@@ -13,7 +13,19 @@
     >VERTIBIRD</strong
   >
   <nav>
-    <button id="sound" title="Toggle audio">♩</button
+    <button id="sound" title="Enable motor sound">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+        fill="none"
+        stroke-linecap="round"
+      >
+        <polygon points="3,9 7,9 12,5 12,19 7,15 3,15" fill="currentColor" />
+        <path d="M15 9l6 6m0-6-6 6" />
+      </svg></button
     ><button id="view" title="Change camera"></button
     ><button id="reset" title="Reset flight">↺</button
     ><button id="fullscreen" title="Fullscreen" aria-label="Fullscreen">
@@ -36,6 +48,7 @@
   ><select id="boom" aria-label="Boom length"></select>
   <div id="goal"></div>
 </section>
+<button id="startMotor">Start with sound</button>
 <dialog id="modal">
   <button id="closeBtn">×</button>
   <h2>Pair remote</h2>

@@ -99,6 +99,7 @@ import {
   radius as R,
   home as start,
   tipFrame,
+  vibratingPose,
   initial,
   step,
   hinge,
@@ -546,7 +547,7 @@ function reset() {
   clearance =
     mission === 8 ? 22 : mission === 10 ? 28 : mission === 11 ? 18 : 0;
   cleared = !clearance;
-  state = initial();
+  state = { ...initial(), h: 0.11 + (mission ? 0.545 : 0), power: 0 };
   set(50, 0);
   target = start + sets[mission][4];
   buildWorld(
@@ -589,23 +590,11 @@ $("view").onclick = () => {
   camera = (camera + 1) % 3;
   resize();
 };
-let audio, gain, motor;
-$("sound").onclick = () => {
-  if (!audio) {
-    audio = new AudioContext();
-    motor = audio.createOscillator();
-    motor.type = "triangle";
-    gain = audio.createGain();
-    motor.connect(gain).connect(audio.destination);
-    motor.start();
-  } else if (audio.state === "running") {
-    audio.suspend();
-    $("sound").setAttribute("aria-pressed", "false");
-    return;
-  }
-  audio.resume();
-  $("sound").setAttribute("aria-pressed", "true");
-};
+import { setupMotor } from "./motor.js";
+let started = false;
+const sound = setupMotor($("sound"), () => {
+  started = true;
+});
 reset();
 let prev = performance.now(),
   last = 0;
@@ -616,11 +605,20 @@ function frame(now) {
   prev = now;
   const groundHeight = near(start) < 0.12 ? 0.11 : 0;
   const min = groundHeight + (mission ? (phase === 1 ? 0.85 : 0.545) : 0);
-  step(state, dt, +$("th").value / 100, +$("pt").value / 100, phase === 1, min);
+  if (started)
+    step(
+      state,
+      dt,
+      +$("th").value / 100,
+      +$("pt").value / 100,
+      phase === 1,
+      min,
+    );
   const { angle, h, power, speed } = state;
-  pivot.rotation.y = angle;
-  flex(state.bend);
-  const { rise, r, elevation, bank, tilt } = tipFrame(state);
+  const pose = vibratingPose(state);
+  pivot.rotation.y = pose.angle;
+  flex(pose.bend);
+  const { rise, r, elevation, bank, tilt } = tipFrame(pose);
   arm.rotation.x = -elevation;
   attachment.position.set(0, rise, r);
   // The local Z axis runs along the end of the boom. Pitch around it
@@ -629,19 +627,15 @@ function frame(now) {
   sling.quaternion.copy(attachment.quaternion).invert();
   sticks[0].rotation.x = (0.5 - $("th").value / 100) * 1.62;
   sticks[1].rotation.x = -$("pt").value * 0.0081;
-  rotor.rotation.y += dt * power * 60 * pi;
+  rotor.rotation.y = state.rotorPhase;
   tail.rotation.z += dt * power * 127;
-  if (audio) {
-    motor.frequency.value = 36 + power * 97;
-    gain.gain.value =
-      0.08 * power * (1 + 0.25 * Math.sin(rotor.rotation.y * 2));
-  }
+  sound(power);
   if (mission) {
-    if (phase < 2) time += dt;
+    if (started && phase < 2) time += dt;
     if (phase === 1 && (h - 0.11) * cm >= clearance) cleared = true;
     let item = cargo[mission];
     if (!phase) {
-      target += sets[mission][5] * dt;
+      if (started) target += sets[mission][5] * dt;
       item.position.set(R * Math.sin(target), 0.035, R * Math.cos(target));
       item.rotation.y = target;
     }
