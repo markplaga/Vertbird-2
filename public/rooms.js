@@ -33,10 +33,10 @@ export function makeRooms(scene, ground, sun, selector, R) {
   const original = scene.environment;
   const loader = new T.TextureLoader();
   const table = new T.Mesh(
-    new T.BoxGeometry(25, 0.54, 22.6),
+    new T.BoxGeometry(29, 0.54, 26.6),
     new T.MeshStandardMaterial({ roughness: 0.64 }),
   );
-  table.position.y = -0.29;
+  table.position.set(0, -0.29, -2);
   table.receiveShadow = true;
   scene.add(table);
   const support = new T.MeshStandardMaterial({
@@ -44,12 +44,12 @@ export function makeRooms(scene, ground, sun, selector, R) {
     roughness: 0.55,
   });
   for (const x of [-1, 1]) {
-    const rail = new T.Mesh(new T.BoxGeometry(23.4, 0.84, 0.35), support);
-    rail.position.set(0, -0.64, x * 10.25);
+    const rail = new T.Mesh(new T.BoxGeometry(27.4, 0.84, 0.35), support);
+    rail.position.set(0, -0.64, x * 12.25);
     table.add(rail);
     for (const z of [-1, 1]) {
       const leg = new T.Mesh(new T.BoxGeometry(0.83, 10, 0.83), support);
-      leg.position.set(x * 11.25, -5.18, z * 10.21);
+      leg.position.set(x * 13.25, -5.18, z * 12.21);
       table.add(leg);
     }
   }

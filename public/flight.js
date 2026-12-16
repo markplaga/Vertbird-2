@@ -1,6 +1,26 @@
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import {
+  clearSightline,
+  buildWorld,
+  mat,
+  orange,
+  black,
+  rubber,
+  white,
+  metal,
+  glass,
+  yellow,
+  red,
+  add,
+  group,
+  mesh,
+  box,
+  ball,
+  cyl,
+  rod,
+} from "./scenery.mjs";
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { makeBoom } from "./boom.js";
 import { makeRooms } from "./rooms.js";
@@ -24,51 +44,14 @@ sun.position.set(-4, 8, 4);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1536, 1536);
 Object.assign(sun.shadow.camera, {
-  left: -11,
-  right: 11,
-  top: 11,
-  bottom: -11,
+  left: -18,
+  right: 18,
+  top: 18,
+  bottom: -18,
 });
 sun.shadow.normalBias = 0.008;
 sun.shadow.radius = 3;
 scene.add(sun);
-const mat = (color, metalness = 0.05, roughness = 0.35) =>
-  new T.MeshStandardMaterial({ color, metalness, roughness });
-const orange = mat(0xff4506, 0.15, 0.22),
-  black = mat(0x22272b, 0.32),
-  rubber = mat(0x121417),
-  white = mat(0xf8f5ef),
-  metal = mat(0xbec2c5, 0.88, 0.23),
-  glass = mat(0x10212d, 0.56, 0.085),
-  yellow = mat(0xffb400),
-  red = mat(0xff1b00);
-function add(g, o, x = 0, y = 0, z = 0) {
-  g.add(o);
-  o.position.set(x, y, z);
-  return o;
-}
-const group = (...args) => add(args[0], new T.Group(), ...args.slice(1));
-function mesh(g, geo, m, ...args) {
-  let o = add(g, new T.Mesh(geo, m), ...args);
-  o.castShadow = o.receiveShadow = true;
-  return o;
-}
-const box = (g, m, x, y, z, w, h, d, r = 0.01) =>
-  mesh(g, new RoundedBoxGeometry(w, h, d, 2, r), m, x, y, z);
-function ball(g, m, x, y, z, a, b, c) {
-  let o = mesh(g, new T.SphereGeometry(1, 48, 28), m, x, y, z);
-  o.scale.set(a, b, c);
-  return o;
-}
-const cyl = (g, m, x, y, z, r, h, b = r) =>
-  mesh(g, new T.CylinderGeometry(r, b, h, 64), m, x, y, z);
-function rod(g, m, a, b, r, end = r) {
-  let v = new V(...a),
-    w = new V(...b),
-    o = cyl(g, m, ...v.clone().lerp(w, 0.5).toArray(), end, v.distanceTo(w), r);
-  o.quaternion.setFromUnitVectors(new V(0, 1, 0), w.sub(v).normalize());
-  return o;
-}
 function texture(size, paint) {
   let c = document.createElement("canvas");
   c.width = c.height = size;
@@ -222,7 +205,7 @@ decal(
     c.fillText("VERTIBIRD", 256, 92);
   }),
 ).rotation.x = -0.35;
-const panel = group(scene, R * 0.62, 0, R * 0.99);
+const panel = group(scene, R * 0.62 + 0.93, 0, R * 0.99 + 0.65);
 panel.rotation.y = 0.13;
 panel.scale.z = 0.78;
 housing(panel, 1.38, 2.12, 0.43);
@@ -234,8 +217,8 @@ const lead = new T.CatmullRomCurve3([
   new V(0, 0.055, 1.75),
   new V(0.28, 0.05, 2.55),
   new V(R * 0.47, 0.05, R * 0.63),
-  new V(R * 0.62 - 0.21, 0.057, R * 0.99 - 1.42),
-  new V(R * 0.62 - 0.1, 0.11, R * 0.99 - 0.77),
+  new V(panel.position.x - 0.21, 0.057, panel.position.z - 1.42),
+  new V(panel.position.x - 0.1, 0.11, panel.position.z - 0.77),
 ]);
 const flatLead = new T.TubeGeometry(lead, 60, 0.066, 12, false);
 const leadPos = flatLead.attributes.position;
@@ -475,13 +458,8 @@ boom.onchange = () => {
 mode.selectedIndex =
   Number(new URLSearchParams(location.search).get("set")) || 0;
 if (mode.selectedIndex < 0) mode.selectedIndex = 0;
+const focus = new V();
 const worlds = sets.map(() => group(scene));
-const steel = mat(0x76828b),
-  ice = mat(0xb6ecff),
-  green = mat(0x235e41),
-  wood = mat(0x77472a),
-  navy = mat(0x19314c);
-const glow = new T.MeshBasicMaterial({ color: 0xffde83 });
 const paint = orange.clone();
 heli.traverse((o) => {
   if (o.material === orange) o.material = paint;
@@ -491,194 +469,6 @@ heli.traverse((o) => {
   if (o.material === white) o.material = stripe;
 });
 const addons = sets.map(() => group(heli));
-function car(g, x, z, m) {
-  box(g, m, x, 0.13, z, 0.68, 0.19, 0.32, 0.05);
-  box(g, glass, x, 0.26, z, 0.37, 0.14, 0.3, 0.04);
-  box(g, red, x, 0.35, z, 0.12, 0.055, 0.18);
-  for (const d of [-1, 1])
-    rod(
-      g,
-      black,
-      [x + d * 0.21, 0.083, z - 0.18],
-      [x + d * 0.21, 0.083, z + 0.18],
-      0.08,
-    );
-}
-function tower(g, x, z, h, m) {
-  box(g, m, x, h / 2, z, 1.15, h, 1.02);
-  box(g, steel, x, h + 0.08, z, 0.53, 0.16, 0.56);
-  for (let i = 0.32; i < h; i += 0.41)
-    box(g, glow, x, i, z + 0.515, 0.91, 0.12, 0.02);
-}
-function hill(g, x, z, r, h, m) {
-  const o = mesh(g, new T.ConeGeometry(r, h, 7), m, x, h / 2, z);
-  o.rotation.y = x;
-}
-function buildWorld(i) {
-  const g = worlds[i],
-    air = addons[i],
-    item = cargo[i];
-  if (!i || g.userData.ready) return;
-  g.userData.ready = true;
-  const stone = mat(0x746e69);
-  const halo = (radius, width, y, color) => {
-    const o = mesh(
-      g,
-      new T.RingGeometry(radius - width, radius + width, 128),
-      mat(color),
-      0,
-      y,
-      0,
-    );
-    o.rotation.x = -pi / 2;
-    o.castShadow = false;
-  };
-  // Surrounding scenery stays clear of the rotor's swept path.
-  if (i === 1 || i === 2) {
-    for (let k = 0; k < 65; k++) {
-      let x = Math.sin(k * 13) * 10,
-        z = Math.cos(k * 17) * 9;
-      box(g, ice, x, 0.008, z, 0.22 + (k % 4) * 0.13, 0.01, 0.029);
-    }
-    const ship = group(g, 2.7, 0, -3.4);
-    ship.rotation.y = -0.43;
-    box(ship, navy, 0, 0.29, 0, 4, 0.58, 1.3, 0.24);
-    box(ship, red, 0, 0.18, 0, 4.02, 0.12, 1.32, 0.05);
-    box(ship, white, 0, 0.6, 0, 3.85, 0.13, 1.26);
-    box(ship, white, -0.75, 0.96, 0, 1, 0.7, 1);
-    box(ship, glass, -0.75, 1.18, 0, 1.03, 0.17, 1.04);
-    rod(ship, steel, [-0.8, 1.2, 0], [-0.8, 2.3, 0], 0.04);
-    box(ship, orange, -0.8, 2.06, 0, 0.72, 0.08, 0.12);
-    if (i === 1) {
-      const rocket = group(g, -3.2, 0, -2.1);
-      cyl(rocket, white, 0, 1.33, 0, 0.36, 2.66);
-      for (let y of [0.44, 2.2]) cyl(rocket, black, 0, y, 0, 0.375, 0.26);
-      cyl(rocket, orange, 0, 3, 0, 0.015, 0.72, 0.36);
-      for (let d of [-1, 1])
-        cyl(rocket, metal, d * 0.45, 0.7, 0, 0.12, 1.4, 0.23);
-    } else {
-      cyl(g, white, -3, 1.25, -2, 0.32, 2.5, 0.62);
-      for (let y of [0.6, 1.6])
-        cyl(g, red, -3, y, -2, 0.56 - y * 0.1, 0.37, 0.63 - y * 0.12);
-      cyl(g, glow, -3, 2.72, -2, 0.31, 0.44);
-      cyl(g, red, -3, 3.1, -2, 0.01, 0.39, 0.57);
-    }
-  }
-  if ([3, 6, 8, 12].includes(i)) {
-    for (let k = 0; k < 7; k++) {
-      let x = Math.sin(k * 2) * 4,
-        z = -2.9 + Math.cos(k * 2) * 1.6;
-      hill(
-        g,
-        x,
-        z,
-        1.15,
-        1.3 + k * 0.24,
-        i === 6 ? white : i === 12 ? wood : stone,
-      );
-    }
-    if (i === 3 || i === 8)
-      for (let k = 0; k < 16; k++) {
-        let x = Math.sin(k * 2.4) * 4.2,
-          z = Math.cos(k * 2.4) * 2.9;
-        cyl(g, wood, x, 0.28, z, 0.085, 0.56);
-        hill(g, x, z, 0.53, 1.3 + (k % 3) * 0.26, green);
-      }
-    if (i === 6) {
-      ball(g, white, 2.9, 0, 2, 1.1, 1, 1.1);
-      box(g, navy, 2.9, 0.35, 3, 0.55, 0.7, 0.3, 0.12);
-      for (let d of [-1, 1]) box(item, red, 0, 0.06, d * 0.14, 0.8, 0.09, 0.05);
-      box(item, wood, 0, 0.18, 0, 0.59, 0.16, 0.37);
-    }
-    if (i === 8) {
-      for (let d of [-1, 1])
-        rod(
-          item,
-          metal,
-          [-0.46, 0.16, d * 0.17],
-          [0.46, 0.16, d * 0.17],
-          0.035,
-        );
-      box(item, orange, 0, 0.16, 0, 0.77, 0.07, 0.32);
-      ball(item, white, -0.24, 0.26, 0, 0.11, 0.1, 0.1);
-    }
-    if (i === 12) {
-      for (let x of [-4, 3, 4]) {
-        cyl(g, green, x, 0.7, 1, 0.12, 1.4);
-        box(g, green, x + 0.22, 0.65, 1, 0.5, 0.15, 0.17);
-        cyl(g, green, x + 0.43, 0.83, 1, 0.085, 0.46);
-      }
-      cyl(item, red, 0, 0.22, 0, 0.21, 0.44);
-      for (let y of [0.09, 0.34]) cyl(item, metal, 0, y, 0, 0.22, 0.045);
-    }
-  }
-  if ([4, 5, 7, 9].includes(i)) {
-    halo(R, 0.6, 0.009, 0x43484c);
-    for (let k = 0; k < 48; k++) {
-      const a = (k * pi) / 24;
-      box(
-        g,
-        yellow,
-        Math.sin(a) * R,
-        0.021,
-        Math.cos(a) * R,
-        0.39,
-        0.01,
-        0.036,
-      ).rotation.y = a;
-    }
-    for (let j = 0; j < 6; j++)
-      tower(
-        g,
-        -4 + j * 1.52,
-        -3.1 + Math.sin(j),
-        0.9 + ((j * i + j) % 5) * 0.47,
-        j % 2 ? steel : navy,
-      );
-    if (i === 5) car(item, 0, 0, white);
-    if (i === 9) {
-      box(item, black, 0, 0.23, 0, 0.3, 0.46, 0.22);
-      cyl(item, metal, 0.09, 0.55, 0, 0.02, 0.24);
-      box(item, glow, 0, 0.29, 0.12, 0.2, 0.1, 0.02);
-    }
-    if (i === 7) {
-      box(g, white, -3, 1, 1, 2.3, 2, 1.8);
-      box(item, white, 0, 0.21, 0, 0.56, 0.42, 0.28);
-      for (let [p, x, y, z, r] of [
-        [g, -3, 1, 1.92, 0.62],
-        [item, 0, 0.21, 0.16, 0.16],
-        [air, 0, 0.48, 0.39, 0.14],
-      ]) {
-        box(p, red, x, y, z, r * 1.6, r * 0.48, 0.026);
-        box(p, red, x, y, z, r * 0.48, r * 1.6, 0.028);
-      }
-    } else car(g, -3, 1, navy);
-    if (i === 4 || i === 5 || i === 9)
-      box(air, red, -0.4, 0.883, 0, 0.16, 0.085, 0.43);
-  }
-  if (i === 10 || i === 11) {
-    for (let k = 0; k < 36; k++) {
-      const x = Math.sin(k * 16) * 10,
-        z = Math.cos(k * 7) * 10;
-      if (i === 10) ball(g, stone, x, 0, z, 0.22, 0.12, 0.23);
-      else ball(g, glow, x, 0.01, z, 0.038, 0.038, 0.038);
-    }
-    ball(g, ice, -3, 0, -2, 1.44, 1.38, 1.44);
-    for (let d of [-1, 1]) {
-      box(g, navy, 3 + d * 0.83, 0.92, -2, 1.43, 0.09, 1.35);
-      box(air, paint, -0.4, 0.49, d * 0.46, 0.73, 0.067, 0.73);
-      cyl(air, steel, -0.43, 0.49, d * 0.72, 0.105, 0.2);
-    }
-    cyl(g, metal, 3, 0.62, -2, 0.33, 1.24);
-    if (i === 10)
-      mesh(item, new T.DodecahedronGeometry(0.26), steel, 0, 0.24, 0);
-    else {
-      ball(item, yellow, 0, 0.23, 0, 0.21, 0.21, 0.21);
-      box(item, navy, 0, 0.23, 0, 1, 0.05, 0.32);
-    }
-  }
-}
-
 const cargo = sets.map((_, i) => (i ? group(scene) : null));
 cyl(cargo[1], white, 0, 0.16, 0, 0.105, 0.29, 0.24);
 cyl(cargo[1], orange, 0, 0.33, 0, 0.11, 0.07);
@@ -738,8 +528,12 @@ function resize() {
     cam.fov += 4;
     cam.updateProjectionMatrix();
   }
-  orbit.target.set(-0.32, 0.25, R * 0.67);
-  cam.position.set(-0.32, R * 0.87, R * 2.69);
+  orbit.target.set(-0.32, 0.25, R * (mission ? 0.38 : 0.67));
+  cam.position.set(
+    -0.32,
+    R * (mission ? 0.69 : 0.87),
+    R * (mission ? 2.91 : 2.69),
+  );
   orbit.update();
 }
 onresize = resize;
@@ -755,7 +549,14 @@ function reset() {
   state = initial();
   set(50, 0);
   target = start + sets[mission][4];
-  buildWorld(mission);
+  buildWorld(
+    mission,
+    R,
+    worlds[mission],
+    addons[mission],
+    cargo[mission],
+    paint,
+  );
   worlds.forEach((g, i) => {
     g.visible = addons[i].visible = i === mission;
   });
@@ -917,6 +718,11 @@ function frame(now) {
       angle,
     );
   }
+  clearSightline(
+    worlds[mission],
+    cam.position,
+    attachment.getWorldPosition(focus),
+  );
   renderer.render(scene, cam);
   requestAnimationFrame(frame);
 }
