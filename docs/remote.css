@@ -1,0 +1,396 @@
+footer {
+  --travel: clamp(74px, 13dvh, 145px);
+  --grip: 28px;
+  position: fixed;
+  bottom: 2vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(390px, 95vw);
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  background: linear-gradient(160deg, #373e44, #16191c);
+  color: white;
+  border: 8px solid #fff2da;
+  border-radius: 18px;
+  box-shadow:
+    0 4px #c5b59b,
+    0 7px #da4218,
+    0 14px 25px #0004,
+    inset 0 2px 5px #000c;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lever {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font: bold 14px Arial;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  min-width: 0;
+}
+footer small,
+kbd {
+  display: block;
+  color: #fff;
+  font: bold 11px monospace;
+  letter-spacing: 1px;
+}
+.lever small {
+  color: #ffdd96;
+}
+.lever b {
+  font: 700 15px monospace;
+  color: white;
+}
+.slot {
+  position: relative;
+  width: 100%;
+  height: var(--travel);
+  background: linear-gradient(90deg, #111, #020304 40%, #15171a) center/17px
+    100% no-repeat;
+  touch-action: none;
+}
+.slot:before,
+.slot:after {
+  content: "";
+  position: absolute;
+  inset: 10px auto 10px calc(50% - 27px);
+  width: 10px;
+  background: repeating-linear-gradient(#eadfc9 0 2px, transparent 2px 10%);
+}
+.slot:after {
+  left: calc(50% + 17px);
+}
+.travel {
+  position: absolute;
+  inset: calc(var(--grip) / 2) 0;
+  z-index: 1;
+}
+.travel i {
+  position: absolute;
+  top: calc(100% - var(--v));
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 74%;
+  height: var(--grip);
+  border-radius: 7px;
+  border: 1px solid #8e2405;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #fff2 0 2px,
+      #6f14001a 2px 4px,
+      transparent 4px 7px
+    ),
+    linear-gradient(#ffb07a, #ff6425 25%, #ef470f 75%, #b42b07);
+  box-shadow:
+    inset 0 2px #ffc89c,
+    0 3px #82220a,
+    0 6px 8px #0009;
+}
+.slot input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  touch-action: none;
+  cursor: ns-resize;
+  z-index: 2;
+}
+.slot:focus-within {
+  outline: 2px solid #ffdb9d;
+}
+article {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+output {
+  font: bold 18px monospace;
+  white-space: nowrap;
+}
+#dial {
+  width: min(70px, 19vw);
+  aspect-ratio: 1;
+  position: relative;
+  border: 3px solid #737878;
+  border-radius: 50%;
+  margin-bottom: 4px;
+  background:
+    linear-gradient(90deg, transparent 49%, #578973 50%, transparent 51%),
+    linear-gradient(transparent 49%, #578973 50%, transparent 51%),
+    repeating-radial-gradient(#09231e 0 27%, #498972 28% 30%);
+  box-shadow: 0 0 0 3px #111;
+}
+#bearing {
+  position: absolute;
+  inset: 0;
+}
+#bearing:after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 4px);
+  bottom: 6%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a8ff89;
+  box-shadow: 0 0 8px #66ff88;
+}
+.remote {
+  background: #1c2126;
+  color: white;
+  overflow: auto;
+  text-align: center;
+  padding: clamp(10px, 3dvh, 30px) 10px;
+}
+.remote strong,
+.remote nav,
+.remote form {
+  justify-content: center;
+  display: flex;
+  gap: 9px;
+}
+.remote form {
+  margin: 16px 0 10px;
+}
+.remote button {
+  color: #14191c;
+  background: #fff;
+  font: bold 15px Arial;
+  padding: 0 13px;
+  height: 44px;
+}
+.remote form button {
+  background: #ffbf6b;
+}
+#pin {
+  width: min(46vw, 185px);
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: white;
+  color: #101416;
+  font-size: 17px;
+}
+#pin::placeholder {
+  color: #51565b;
+  opacity: 1;
+}
+#connection {
+  margin: 10px auto 14px;
+}
+.remote #goal:not(:empty) {
+  margin: 8px auto;
+}
+.remote footer {
+  --travel: clamp(175px, 43dvh, 420px);
+  --grip: 45px;
+  position: static;
+  transform: none;
+  margin: 20px auto 12px;
+  width: min(100%, 530px);
+  padding: 20px 5px;
+  grid-template-columns: 1fr 0.78fr 1fr;
+}
+.remote .lever {
+  gap: 8px;
+  font-size: 17px;
+}
+.remote footer small,
+.remote .lever b {
+  font-size: 14px;
+}
+.remote kbd {
+  display: none;
+}
+.remote .slot:before,
+.remote .slot:after {
+  background: repeating-linear-gradient(#eadfc9 0 2px, transparent 2px 5%);
+}
+@media (max-height: 730px) {
+  kbd {
+    display: none;
+  }
+  .remote footer {
+    --travel: 34dvh;
+    padding: 10px 5px;
+  }
+  .remote .lever {
+    gap: 4px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .remote {
+    display: grid;
+    grid-template-columns: 40% 60%;
+    align-content: center;
+    min-height: 100dvh;
+    align-items: center;
+  }
+  .remote footer {
+    grid-area: 1/2/6/3;
+    --travel: 48dvh;
+    margin: 0 auto;
+  }
+  .remote nav {
+    flex-wrap: wrap;
+  }
+  .remote button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .remote #goal:not(:empty) {
+    max-width: 96%;
+  }
+  .remote form {
+    flex-wrap: wrap;
+  }
+  #pin {
+    width: 55%;
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .remote button {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+  .remote footer small {
+    font-size: 12px;
+  }
+  output {
+    font-size: 15px;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    15px Arial,
+    sans-serif;
+}
+.remote strong {
+  font: italic 1000 24px Arial;
+  letter-spacing: -1px;
+  color: #fff;
+}
+.remote nav {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.remote button,
+.remote select {
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.remote select {
+  color: #111820;
+  background: #fff;
+  font: bold 16px Arial;
+  padding: 10px;
+  max-width: 100%;
+  margin-bottom: 10px;
+}
+.remote button:active {
+  background: #ffbf6b;
+}
+.remote #goal:not(:empty) {
+  color: #ffdc9a;
+  font-weight: bold;
+  line-height: 1.5;
+}
+.remote footer {
+  position: static;
+  display: grid;
+  text-transform: uppercase;
+}
+#restore {
+  margin: 10px 0 0;
+  background: #ffbf6b;
+}
+.paired form {
+  display: none;
+}
+.paired #connection {
+  color: #bef8c8;
+  font-weight: bold;
+}
+.remote.paired nav button {
+  font-size: 14px;
+  padding: 0 9px;
+}
+.remote .slot input {
+  appearance: none;
+}
+.remote .slot:focus-within {
+  outline: none;
+}
+.remote .slot:has(:focus-visible) {
+  outline: 2px solid #ffdb9d;
+}
+.remote article {
+  align-content: center;
+}
+.remote #dial {
+  width: min(17vw, 90px);
+  margin-bottom: 12px;
+}
+.remote output {
+  font-size: clamp(15px, 4vw, 20px);
+}
+.remote #pin {
+  min-width: 0;
+}
+@media (max-height: 760px) {
+  .remote {
+    padding-block: 10px;
+  }
+  .remote footer {
+    margin-top: 12px;
+    --travel: clamp(154px, 32dvh, 240px);
+  }
+  .remote #connection {
+    margin: 7px 0;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .remote footer {
+    --travel: 46dvh;
+  }
+  .remote #dial {
+    width: 55px;
+  }
+  .remote #goal {
+    font-size: 13px;
+  }
+  .remote #tools {
+    grid-column: 1;
+  }
+  .remote .lever {
+    font-size: 14px;
+    gap: 4px;
+  }
+}
+.remote.paired #goal {
+  min-height: 24px;
+  margin: 5px auto;
+}
+.remote footer {
+  margin-bottom: 0;
+}
+@media (min-height: 731px) {
+  .remote footer {
+    --travel: clamp(240px, 40dvh, 420px);
+  }
+}

@@ -16,7 +16,11 @@ Run `npm ci` and `npm start` with Node 22 or newer. Open http://localhost:8080 o
 
 Choose **Pair remote** on the display. Scan the QR code or open `remote.html` on the same site and enter the six digits. Keep the display tab visible. Anyone with the code can control this session. Reload the display to change the code.
 
-The transport comes from [markplaga/vertbird](https://github.com/markplaga/vertbird/blob/main/link.js). It uses BroadcastChannel for same-browser pairing and the Rubens Tube and Boxsmith WebSocket relays for separate devices. Pairing sends controls and flight state through the relay. The remote also supports reset, camera and next mode. Use this project's remote for its telemetry.
+Drag the left orange grip up for more power or down for less. Push the right grip up to fly forward or down to reverse. Pitch springs to center when released. Both grips work simultaneously. The green dot tracks the helicopter around its orbit.
+
+For a clean display, choose the boom length first, pair the phone, dismiss the pairing dialog and click the four-corner fullscreen button on the simulator. All overlays disappear. Use **Exit fullscreen** on the remote, Escape, or a double tap on the simulator to return. On browsers without native fullscreen support, browser chrome can remain visible.
+
+The transport comes from [markplaga/vertbird](https://github.com/markplaga/vertbird/blob/main/link.js). It uses BroadcastChannel for same-browser pairing and the Rubens Tube and Boxsmith WebSocket relays for separate devices. Pairing sends controls and flight state through the relay. The remote also supports playset selection, reset, camera, sound and exiting fullscreen. Use this project's remote for its telemetry.
 
 For local Wi-Fi without outside relay services, run npm start and open the display at `http://192.168.1.42:8080/?relay=ws://192.168.1.42:8080/ws` replacing both IP addresses with the computer's LAN address. Scan that display's QR code. Use a trusted network. The relay override persists in browser storage under orbit-relay. Remove that key on both devices to restore the defaults.
 

@@ -1,13 +1,30 @@
 const phone = document.body.classList.contains("remote"),
   $ = (id) => document.getElementById(id);
-document.body.insertAdjacentHTML(
-  "beforeend",
-  `<footer>
+function lever(id, title, up, down, keys) {
+  const power = id === "th";
+  return `<label class="lever"><span>${title}</span><small>▲ ${up}</small>
+ <div class="slot"><div class="travel"><i></i></div>
+ <input aria-label="${title}" aria-orientation="vertical" id="${id}" type="range" min="${power ? 0 : -100}" max="100" step="${power ? 0.1 : 1}" value="${power ? 50 : 0}"></div>
+ <small>▼ ${down}</small><b id="${power ? "tv" : "pv"}"></b><kbd>${keys}</kbd></label>`;
+}
+if (!phone)
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<footer>
 <label>Throttle <b id="tv"></b><input aria-label="Throttle" id="th" type=range value=50 step=0.1><small>0% <span>W / S</span> 100%</small></label>
 <article><small>Altitude</small><output id="alt">–</output><small id="rpm"></small></article>
 <label>Pitch <b id="pv"></b><input aria-label="Pitch" id="pt" type=range min=-100 value=0><small>REV <span>A / D</span> FWD</small></label>
 </footer>`,
-);
+  );
+else
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<footer aria-label="Flight controls">
+ ${lever("th", "Power", "Up", "Down", "W / S")}
+ <article><div id="dial" aria-hidden="true"><div id="bearing"></div></div><small>Altitude</small><output id="alt">–</output><small id="rpm">– RPM</small></article>
+ ${lever("pt", "Pitch", "Fwd", "Rev", "D / A")}
+ </footer>`,
+  );
 const th = $("th"),
   pt = $("pt"),
   keys = new Set();
@@ -16,7 +33,7 @@ export function set(t, p) {
   th.value = t;
   pt.value = p;
   for (let el of [th, pt])
-    el.style.setProperty(
+    (phone ? el.parentElement : el).style.setProperty(
       "--v",
       (el === th ? +th.value : 50 + pt.value / 2) + "%",
     );
@@ -24,14 +41,57 @@ export function set(t, p) {
   $("pv").textContent = Math.round(pt.value * 0.22) + "°";
 }
 function change() {
+  sentAt = performance.now();
   set(th.value, pt.value);
   if (phone)
     socket?.send({ t: "ctl", thr: th.value / 100, pit: pt.value / 100 });
 }
-th.oninput = pt.oninput = change;
-pt.onchange = () => {
-  pt.value = 0;
-  change();
+const held = new Map();
+let sentAt = 0;
+if (!phone) {
+  th.oninput = pt.oninput = change;
+  pt.onchange = () => {
+    pt.value = 0;
+    change();
+  };
+} else
+  for (const el of [th, pt]) {
+    el.oninput = change;
+    const move = (e) => {
+      if (held.get(el) !== e.pointerId) return;
+      const box = el.previousElementSibling.getBoundingClientRect();
+      const frac = Math.min(
+        1,
+        Math.max(0, (box.bottom - e.clientY) / box.height),
+      );
+      el.value = el === th ? 100 * frac : 200 * frac - 100;
+      change();
+    };
+    el.onpointerdown = (e) => {
+      e.preventDefault();
+      if (held.has(el)) return;
+      held.set(el, e.pointerId);
+      el.setPointerCapture(e.pointerId);
+      move(e);
+    };
+    el.onpointermove = move;
+    el.onlostpointercapture =
+      el.onpointercancel =
+      el.onpointerup =
+        (e) => {
+          if (held.get(el) !== e.pointerId) return;
+          held.delete(el);
+          if (el === pt) {
+            pt.value = 0;
+            change();
+          }
+        };
+  }
+pt.onkeyup = (e) => {
+  if (e.key.startsWith("Arrow")) {
+    pt.value = 0;
+    change();
+  }
 };
 onkeydown = (e) => keys.add(e.key.toLowerCase());
 onkeyup = (e) => {
@@ -43,6 +103,7 @@ onkeyup = (e) => {
 };
 onblur = () => {
   keys.clear();
+  held.clear();
   pt.value = 0;
   change();
 };
@@ -54,12 +115,18 @@ setInterval(() => {
   change();
 }, 30);
 set(50, 0);
-export function display(a, r) {
+export function display(a, r, angle = 0) {
+  if (phone) $("bearing").style.transform = "rotate(" + -angle + "rad)";
   $("alt").textContent = a + " cm";
   $("rpm").textContent = r + " RPM";
   if (!phone && socket)
     socket.send({
       t: "state",
+      angle,
+      modes: [...$("mode").options].map((o) => o.text),
+      full: document.body.classList.contains("immersive"),
+      mode: $("mode").selectedIndex,
+      audio: $("sound").getAttribute("aria-pressed") === "true",
       a,
       r,
       goal: $("goal").textContent,
@@ -71,6 +138,8 @@ import "./link.js";
 import QR from "qrcode";
 let last = 0;
 if (phone) {
+  $("choose").onchange = () =>
+    socket?.send({ t: "cmd", c: "mode" + $("choose").selectedIndex });
   document
     .querySelectorAll("[data-c]")
     .forEach(
@@ -86,12 +155,24 @@ if (phone) {
       id,
       "remote",
       (m) => {
+        if (m.t === "state" && Array.isArray(m.modes) && !$("choose").length) {
+          $("choose").replaceChildren(
+            ...m.modes.map((label) => new Option(label)),
+          );
+          $("choose").hidden = false;
+        }
         if (m.t === "state") {
+          document.body.classList.add("paired");
+          $("restore").hidden = !m.full;
+          $("audio").hidden = false;
+          $("audio").textContent = m.audio ? "Mute" : "Sound";
+          if ($("choose").selectedIndex !== m.mode)
+            $("choose").selectedIndex = m.mode;
           last = Date.now();
           $("connection").textContent = "Connected · " + id;
-          display(m.a, m.r);
+          display(m.a, m.r, m.angle);
           $("goal").textContent = m.goal;
-          if (!document.querySelector("input:active")) set(m.thr, m.pit);
+          if (!held.size && performance.now() - sentAt > 300) set(m.thr, m.pit);
         }
       },
       (s) => {
@@ -112,6 +193,8 @@ if (phone) {
   setInterval(() => {
     socket?.send({ t: "hello" });
     if (last && Date.now() - last > 4000)
+      document.body.classList.remove("paired");
+    if (last && Date.now() - last > 4000)
       $("connection").textContent = "Connection lost · Retrying…";
   }, 1000);
 } else {
@@ -131,7 +214,17 @@ if (phone) {
           $("pair").textContent = "Connected";
           $("statusText").textContent = "Remote connected";
         }
+
         if (m.t === "cmd") {
+          if (m.c === "restore") leaveFullscreen();
+          if (m.c === "sound") $("sound").click();
+          if (/^mode[0-9]+$/.test(m.c)) {
+            const index = Number(m.c.slice(4));
+            if (index < $("mode").length) {
+              $("mode").selectedIndex = index;
+              $("mode").onchange();
+            }
+          }
           if (m.c === "start") $("reset").click();
           if (m.c === "view") $("view").click();
           if (m.c === "next") {
@@ -168,4 +261,34 @@ if (phone) {
     }
   }, 500);
   $("closeBtn").onclick = () => $("modal").close();
+}
+
+function leaveFullscreen() {
+  document.body.classList.remove("immersive");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+if (!phone) {
+  $("fullscreen").onclick = async () => {
+    document.body.classList.add("immersive");
+    try {
+      await document.documentElement.requestFullscreen?.({
+        navigationUI: "hide",
+      });
+    } catch {
+      // Browsers without fullscreen support still get the interface-free canvas.
+    }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) leaveFullscreen();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") leaveFullscreen();
+  });
+  document.addEventListener("dblclick", leaveFullscreen);
+  let tapped = 0;
+  document.addEventListener("touchend", () => {
+    const now = Date.now();
+    if (now - tapped < 340) leaveFullscreen();
+    tapped = now;
+  });
 }

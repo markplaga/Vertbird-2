@@ -39,13 +39,13 @@ nav {
 }
 button,
 select {
-  background: #ffffffd9;
+  background: #fff;
   border: 1px solid #0001;
   border-radius: 50px;
   height: 44px;
   min-width: 44px;
   font: 22px Arial;
-  color: inherit;
+  color: #111820;
   cursor: pointer;
   box-shadow: 0 2px 5px #0001;
 }
@@ -180,30 +180,6 @@ dialog::backdrop {
 a {
   color: #c34005;
 }
-.remote {
-  background: #222527;
-  color: white;
-  padding: 5vw;
-}
-.remote footer {
-  position: static;
-  transform: none;
-  margin: 20px auto;
-  flex-direction: column;
-  gap: 26px;
-}
-.remote label {
-  width: 100%;
-}
-.remote input {
-  margin: 30px 0;
-}
-.remote span {
-  display: none;
-}
-.remote {
-  overflow: auto;
-}
 .night {
   color: white;
   background: #172334;
@@ -274,46 +250,37 @@ a {
     margin-bottom: 4px;
   }
 }
-#pin {
-  width: 155px;
-  height: 44px;
-  background: white;
-  padding: 10px;
-  font-size: 18px;
-  border-radius: 10px;
-  margin-right: 10px;
-  touch-action: auto;
-}
-form button {
-  font-size: 16px;
-  padding: 0 15px;
-}
 #code {
   letter-spacing: 6px;
 }
-.remote nav button {
-  font-size: 14px;
-  padding: 0 15px;
+body.immersive > :is(header, section, footer, dialog) {
+  display: none;
 }
-.remote nav {
-  justify-content: center;
-  margin-top: 15px;
+body.immersive canvas {
+  cursor: none !important;
 }
-.remote label {
-  flex: auto;
+#sound[aria-pressed="true"] {
+  background: #ffbc85;
+  color: black;
 }
-.remote footer {
-  padding: 18px;
-}
-.remote article {
-  border: none;
-}
-@media (max-height: 680px) {
-  .remote footer {
-    gap: 10px;
+@media (max-width: 440px) {
+  body:not(.remote) strong {
+    font-size: 16px;
   }
-  .remote input[type="range"] {
-    margin: 18px 0;
+  body:not(.remote) strong svg {
+    width: 20px;
+  }
+  header {
+    padding-inline: 2vw;
+  }
+}
+@media (max-width: 360px) {
+  header strong svg {
+    display: none;
+  }
+  header button {
+    min-width: 30px;
+    padding: 0 4px;
   }
 }
 #goal:not(:empty) {

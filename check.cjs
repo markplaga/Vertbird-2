@@ -26,6 +26,22 @@ const { chromium } = require("playwright");
     await p.waitForFunction(() => document.querySelector("#link").href);
     await r.goto(await p.locator("#link").getAttribute("href"));
     await r.waitForSelector("text=Connected", { timeout: 30000 });
+    await p.evaluate(() => {
+      document.querySelector("#modal").close();
+      document.querySelector("#fullscreen").click();
+    });
+    await p.waitForFunction(
+      () =>
+        document.fullscreenElement &&
+        ["header", "section", "footer", "dialog"].every(
+          (s) => !document.querySelector(s).getClientRects().length,
+        ),
+    );
+    await r.waitForSelector("#restore");
+    await r.selectOption("#choose", { index: 2 });
+    await p.waitForFunction(
+      () => document.querySelector("#mode").selectedIndex === 2,
+    );
     await r.locator("#th").fill("74");
     await p.waitForFunction(
       () => document.querySelector("#th").value === "74",
@@ -34,9 +50,15 @@ const { chromium } = require("playwright");
     );
     await r.click("[data-c=next]");
     await p.waitForFunction(
-      () => document.querySelector("#mode").selectedIndex === 1,
+      () => document.querySelector("#mode").selectedIndex === 3,
     );
-    console.log("remote passed");
+    await r.click("#restore");
+    await p.waitForFunction(
+      () =>
+        !document.fullscreenElement &&
+        document.querySelector("footer").getClientRects().length,
+    );
+    console.log("remote and fullscreen passed");
   } finally {
     server.kill();
     await b.close();

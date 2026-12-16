@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8" /><meta
   name="viewport"
   content="width=device-width,initial-scale=1"
-/><title>Vertibird remote</title><link rel="stylesheet" href="style.css" />
+/><title>Vertibird remote</title><link rel="stylesheet" href="remote.css" />
 <body class="remote">
   <strong>VERTIBIRD</strong>
   <form>
@@ -15,9 +15,14 @@
   </form>
   <p id="connection">Enter the code from Pair remote.</p>
   <div id="goal"></div>
-  <nav>
-    <button data-c="start">Reset</button><button data-c="view">Camera</button
-    ><button data-c="next">Next mode</button>
-  </nav>
+  <div id="tools">
+    <select id="choose" aria-label="Playset" hidden></select>
+    <nav>
+      <button data-c="start">Reset</button><button data-c="view">Camera</button
+      ><button data-c="next">Next mode</button>
+      <button id="audio" data-c="sound" hidden>Sound</button>
+    </nav>
+    <button id="restore" data-c="restore" hidden>Exit fullscreen</button>
+  </div>
   <script type="module" src="controls.js"></script>
 </body>

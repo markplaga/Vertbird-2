@@ -779,11 +779,11 @@ $("sound").onclick = () => {
     motor.start();
   } else if (audio.state === "running") {
     audio.suspend();
-    $("sound").style.color = "";
+    $("sound").setAttribute("aria-pressed", "false");
     return;
   }
   audio.resume();
-  $("sound").style.color = "#ff5200";
+  $("sound").setAttribute("aria-pressed", "true");
 };
 reset();
 let prev = performance.now(),
@@ -881,7 +881,11 @@ function frame(now) {
   }
   if (now - last > 100) {
     last = now;
-    display(Math.round(Math.max(0, h - 0.11) * cm), Math.round(power * 1800));
+    display(
+      Math.round(Math.max(0, h - 0.11) * cm),
+      Math.round(power * 1800),
+      angle,
+    );
   }
   renderer.render(scene, cam);
   requestAnimationFrame(frame);
