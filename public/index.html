@@ -50,12 +50,12 @@
 </section>
 <button id="startMotor">Start with sound</button>
 <dialog id="modal">
-  <button id="closeBtn">×</button>
+  <button id="closeBtn" aria-label="Close pairing">×</button>
   <h2>Pair remote</h2>
   <h2 id="code"></h2>
-  Scan or enter this code on the remote.<br /><img id="qr" /><br /><a
+  <p id="statusText">Scan or enter this code on the remote.</p>
+  <img id="qr" alt="Scan to connect your phone" /><a
     id="link"
   ></a>
-  <p id="statusText"></p>
 </dialog>
 <script type="module" src="flight.js"></script>

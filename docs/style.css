@@ -253,7 +253,7 @@ a {
 #code {
   letter-spacing: 6px;
 }
-body.immersive > :is(header, section, footer, dialog) {
+body.immersive > :is(header, section, footer) {
   display: none;
 }
 body.immersive canvas {
@@ -368,4 +368,23 @@ body.immersive canvas {
     bottom: calc(1vh + 86px);
     height: 34px;
   }
+}
+
+#modal {
+  width: min(390px, 94vw);
+  max-height: 94dvh;
+  color: #171e24;
+  background: white;
+}
+#qr {
+  width: min(215px, 60vw);
+  display: block;
+  margin: auto;
+}
+#modal h2, #statusText { margin: 6px auto; }
+#link { font-size: 13px; }
+@media (max-height: 510px) {
+  #modal { padding: 10px; }
+  #qr { width: min(44dvh, 200px); }
+  #modal h2 { font-size: 17px; }
 }

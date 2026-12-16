@@ -175,7 +175,10 @@ if (phone) {
           if ($("room").selectedIndex !== m.room)
             $("room").selectedIndex = m.room;
           document.body.classList.add("paired");
-          $("restore").hidden = !m.full;
+          const toggle = $("restore");
+          toggle.hidden = false;
+          toggle.dataset.c = m.full ? "restore" : "fullscreen";
+          toggle.textContent = m.full ? "Exit fullscreen" : "Enter fullscreen";
           $("audio").hidden = false;
           $("audio").textContent = m.audio ? "Mute" : "Sound";
           if ($("choose").selectedIndex !== m.mode)
@@ -204,12 +207,17 @@ if (phone) {
   }
   setInterval(() => {
     socket?.send({ t: "hello" });
-    if (last && Date.now() - last > 4000)
+    if (last && Date.now() - last > 4000) {
       document.body.classList.remove("paired");
-    if (last && Date.now() - last > 4000)
+      $("restore").hidden = true;
       $("connection").textContent = "Connection lost · Retrying…";
+    }
   }, 1000);
 } else {
+  let recovering = false;
+  $("modal").addEventListener("close", () => {
+    recovering = false;
+  });
   $("pair").onclick = async () => {
     $("modal").showModal();
     if (socket) return;
@@ -221,7 +229,8 @@ if (phone) {
       id,
       "host",
       (m) => {
-        if (m.t === "hello" || m.t === "ctl") {
+        if (["hello", "ctl", "cmd"].includes(m.t)) {
+          if (recovering) $("modal").close();
           last = Date.now();
           $("pair").textContent = "Connected";
           $("statusText").textContent = "Remote connected";
@@ -235,6 +244,7 @@ if (phone) {
             $("room").selectedIndex = Number(m.c.slice(4));
             $("room").onchange();
           }
+          if (m.c === "fullscreen") enterFullscreen();
           if (m.c === "restore") leaveFullscreen();
           if (m.c === "sound") $("sound").click();
           if (/^mode[0-9]+$/.test(m.c)) {
@@ -276,7 +286,12 @@ if (phone) {
       set(th.value, 0);
       last = 0;
       $("pair").textContent = "Pair remote";
-      $("statusText").textContent = "Remote disconnected";
+      $("statusText").textContent = "Connection lost · Scan to reconnect";
+      recovering = true;
+      if (!$("modal").open) {
+        $("modal").showModal();
+        $("modal").scrollTop = 0;
+      }
     }
   }, 500);
   $("closeBtn").onclick = () => $("modal").close();
@@ -286,17 +301,34 @@ function leaveFullscreen() {
   document.body.classList.remove("immersive");
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
+async function enterFullscreen() {
+  $("modal").close();
+  document.body.classList.add("immersive");
+  if (
+    document.fullscreenElement ||
+    navigator.userActivation?.isActive === false
+  )
+    return;
+  try {
+    await document.documentElement.requestFullscreen?.({
+      navigationUI: "hide",
+    });
+  } catch {
+    // Keep the unobstructed canvas on browsers without native fullscreen.
+  }
+}
 if (!phone) {
-  $("fullscreen").onclick = async () => {
-    document.body.classList.add("immersive");
-    try {
-      await document.documentElement.requestFullscreen?.({
-        navigationUI: "hide",
-      });
-    } catch {
-      // Browsers without fullscreen support still get the interface-free canvas.
-    }
-  };
+  $("fullscreen").onclick = enterFullscreen;
+  // A remote message cannot supply browser user activation. A tap on the
+  // simulator itself can complete native fullscreen after remote entry.
+  document.addEventListener("click", (e) => {
+    if (
+      e.target.tagName === "CANVAS" &&
+      document.body.classList.contains("immersive") &&
+      !document.fullscreenElement
+    )
+      enterFullscreen();
+  });
   document.addEventListener("fullscreenchange", () => {
     if (!document.fullscreenElement) leaveFullscreen();
   });

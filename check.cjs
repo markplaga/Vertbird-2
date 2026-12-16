@@ -63,7 +63,7 @@ const { chromium } = require("playwright");
           (s) => !document.querySelector(s).getClientRects().length,
         ),
     );
-    await r.waitForSelector("#restore");
+    await r.waitForSelector('[data-c="restore"]');
     await r.click("#audio");
     await p.waitForFunction(
       () =>
@@ -108,7 +108,27 @@ const { chromium } = require("playwright");
         !document.fullscreenElement &&
         document.querySelector("footer").getClientRects().length,
     );
-    console.log("remote and fullscreen passed");
+    await r.click('[data-c="fullscreen"]');
+    await p.waitForSelector("body.immersive", { state: "attached" });
+    await p.waitForSelector("footer", { state: "hidden" });
+    await r.waitForSelector('[data-c="restore"]');
+    const url = await p.locator("#link").getAttribute("href");
+    await r.close();
+    await p.waitForSelector("body.immersive #modal[open] #qr");
+    await p.waitForFunction(
+      () => document.getElementById("qr").naturalWidth > 0,
+    );
+    const replacement = await b.newPage({
+      viewport: { width: 390, height: 840 },
+    });
+    await replacement.goto(url);
+    await replacement.waitForSelector('[data-c="restore"]');
+    await p.waitForSelector("#modal", { state: "hidden" });
+    await replacement.click('[data-c="restore"]');
+    await p.waitForSelector("footer");
+    console.log(
+      "Remote fullscreen entry, QR recovery, reconnection and exit passed",
+    );
   } finally {
     server.kill();
     await b.close();

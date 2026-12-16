@@ -63,7 +63,7 @@ Choose **Pair remote** on the display. Scan the QR code or open `remote.html` on
 
 Drag the left orange grip up for more power or down for less. Push the right grip up to fly forward or down to reverse. Pitch springs to center when released. Both grips work simultaneously. The green dot tracks the helicopter around its orbit.
 
-For a clean display, choose the boom length first, pair the phone, dismiss the pairing dialog and click the four-corner fullscreen button on the simulator. All overlays disappear. Use **Exit fullscreen** on the remote, Escape, or a double tap on the simulator to return. On browsers without native fullscreen support, browser chrome can remain visible.
+Choose the boom length first, pair the phone and press **Enter fullscreen** on the remote. The simulator hides its controls and closes the pairing window. If the browser toolbar remains visible, tap the simulator canvas once to request native fullscreen. The four-corner button on the simulator also enters fullscreen directly. Use **Exit fullscreen** on the remote, Escape, or a double tap on the simulator to return. On browsers without native fullscreen support, browser chrome can remain visible. If the simulator stops hearing from the phone for three seconds, it shows the same QR code, even in fullscreen. The prompt closes automatically when a remote reconnects.
 
 The transport comes from [markplaga/vertbird](https://github.com/markplaga/vertbird/blob/main/link.js). It uses BroadcastChannel for same-browser pairing and the Rubens Tube and Boxsmith WebSocket relays for separate devices. Pairing sends controls and flight state through the relay. The remote also supports playset selection, reset, camera, sound and exiting fullscreen. Use this project's remote for its telemetry.
 
