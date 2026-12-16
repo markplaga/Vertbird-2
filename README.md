@@ -1,10 +1,12 @@
 # Vertbird-2
 
+[Play in your browser](https://markplaga.github.io/Vertbird-2/docs/) · [Open phone remote](https://markplaga.github.io/Vertbird-2/docs/remote.html)
+
 An unofficial 3D tabletop helicopter simulator with a pivoting boom, two proportional controls, three cameras and a phone remote. The models are original procedural geometry. The motion and altitude scale are approximations.
 
 ## Play
 
-Run `npm ci` and `npm start` with Node 22 or newer. Open http://localhost:8080 on a WebGL 2 capable browser. The bundled static site in `docs/` also works with GitHub Pages configured for main /docs.
+Run `npm ci` and `npm start` with Node 22 or newer. Open http://localhost:8080 on a WebGL 2 capable browser. The bundled static site in `docs/` also works with GitHub Pages configured for either main / (root) or main /docs.
 
 - Start in a hover. W/S change throttle. Around 50% holds altitude after the rotor settles. Hold D or A to tilt forward or backward. Release to coast. Both sliders support touch.
 - Drag to orbit and scroll to zoom in the starting view. The camera button cycles through automatic, overhead and chase views. The music button enables synthesized motor sound.

@@ -11,7 +11,7 @@ const { chromium } = require("playwright");
     let ctx = await b.newContext({ viewport: { width: 520, height: 360 } });
     let p = await ctx.newPage();
     p.on("pageerror", console.error);
-    await p.goto("http://localhost:8081/?relay=ws://localhost:8081/ws");
+    await p.goto("http://localhost:8092/?relay=ws://localhost:8092/ws");
     await p.waitForTimeout(400);
     await p.evaluate(() => document.querySelector("#pair").click());
     let r = await b.newPage({ viewport: { width: 390, height: 840 } });
