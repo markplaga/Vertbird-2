@@ -28,9 +28,30 @@ Edit public/, then run `npm run build` to regenerate docs/. Run `npm test` with 
 
 [Mattel's brand page](https://corporate.mattel.com/brand-portfolio/vertibird) and the [VertiBird history and variant list](https://en.wikipedia.org/wiki/VertiBird) informed these choices. The latter is a secondary source with limited citations. Mission rules are new.
 
-| Historical theme | Simulator activity |
+### Scale and controls
+
+The default **60 cm (23.6 inch)** dimension is a working estimate from turret pivot to aircraft attachment with the arm level. I found no manufacturer drawing or ruler photo establishing the exact length. The [earlier simulator](https://github.com/markplaga/vertbird) uses 53.34 cm. Compare it using the Boom selector, which offers 50–70 cm. Changing length reloads the scene, so select it before pairing a phone.
+
+- In this [Air Police parts photograph](https://i.ebayimg.com/images/g/1SEAAOSw4bBl~vWI/s-l500.jpg) ([listing](https://www.ebay.com/itm/155485532547)), the loose arm and fittings span roughly 350–370 pixels. A long battery bay appears about 80 pixels across. Assuming two [61.5 mm D cells](https://en.wikipedia.org/wiki/D_battery) end to end plus contact space, a 12.3–13.5 cm bay suggests roughly 54–62 cm. Perspective, hidden joints and the exact battery layout introduce further uncertainty.
+- This [assembled set](https://i.ebayimg.com/images/g/dCMAAeSwmaVrIIJe/s-l500.jpg) shows the pivot-to-hub span around 3.5 housing lengths. The [collector photos](https://www.stuffwelove.co.uk/vertibird.htm) show the curved control cable and sloped console. These are different editions. The model uses approximate dimensions of 16 × 18 cm for the base, 10 × 12 cm for the console, 19 cm for the aircraft body and 21 cm for the rotor diameter. The scene scale is 7.5 cm per unit. Scenery and mission props are illustrative.
+- Drag either orange grip vertically. Shift-drag for fine changes. The left grip sets power and stays in position. The right controls direction and returns to center. Keyboard throttle moves in half-point steps. The motor lags the lever. Thrust varies with squared speed, and pitching trades lift for forward travel. At rest, try 50% unloaded and about 52% loaded. Motor response, 42° travel limit, friction, payload mass and RPM are tunable estimates.
+- Scenery is decorative. Fly to the orange marker, slow below 7 cm, then lift away with the load. A moving marker needs to be intercepted away from the home pad. Meet any height requirement and lower the load over H below 8 cm. The hook engages and releases automatically.
+
+### Playsets
+
+These are original interpretations of historical themes, including three original futuristic and desert alternatives for licensed sets. They share a recovery mechanic. Select a playset from the menu or use the links below.
+
+| Playset | Objective |
 | --- | --- |
-| Original space recovery | Retrieve a capsule |
-| Rescue Ship | Collect a life ring |
-| Okanagan Logging | Transport bundled logs |
-| Night Patrol | Recover a marked crate under aircraft lighting |
+| [Capsule recovery](https://markplaga.github.io/Vertbird-2/docs/?set=1) | Recover a capsule offshore near the launch site |
+| [Rescue ship](https://markplaga.github.io/Vertbird-2/docs/?set=2) | Intercept the drifting life ring |
+| [Okanagan logging](https://markplaga.github.io/Vertbird-2/docs/?set=3) | Move three bundles from different locations |
+| [Night patrol](https://markplaga.github.io/Vertbird-2/docs/?set=4) | Find two moving beacons |
+| [Air police](https://markplaga.github.io/Vertbird-2/docs/?set=5) | Match the patrol car's speed |
+| [Polar adventure](https://markplaga.github.io/Vertbird-2/docs/?set=6) | Catch a sled drifting in reverse |
+| [Paramedic rescue](https://markplaga.github.io/Vertbird-2/docs/?set=7) | Collect two medical kits |
+| [Airborne rescue](https://markplaga.github.io/Vertbird-2/docs/?set=8) | Lift the stretcher to 22 cm |
+| [Urban patrol](https://markplaga.github.io/Vertbird-2/docs/?set=9) | Retrieve two moving radios |
+| [Lunar expedition](https://markplaga.github.io/Vertbird-2/docs/?set=10) | Raise the sample to 28 cm |
+| [Orbital salvage](https://markplaga.github.io/Vertbird-2/docs/?set=11) | Intercept the satellite and lift to 18 cm |
+| [Desert rally](https://markplaga.github.io/Vertbird-2/docs/?set=12) | Recover a moving fuel drum |

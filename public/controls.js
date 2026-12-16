@@ -3,7 +3,7 @@ const phone = document.body.classList.contains("remote"),
 document.body.insertAdjacentHTML(
   "beforeend",
   `<footer>
-<label>Throttle <b id="tv"></b><input aria-label="Throttle" id="th" type=range value=50><small>0% <span>W / S</span> 100%</small></label>
+<label>Throttle <b id="tv"></b><input aria-label="Throttle" id="th" type=range value=50 step=0.1><small>0% <span>W / S</span> 100%</small></label>
 <article><small>Altitude</small><output id="alt">–</output><small id="rpm"></small></article>
 <label>Pitch <b id="pv"></b><input aria-label="Pitch" id="pt" type=range min=-100 value=0><small>REV <span>A / D</span> FWD</small></label>
 </footer>`,
@@ -48,7 +48,7 @@ onblur = () => {
 };
 setInterval(() => {
   if (!keys.size) return;
-  th.value = +th.value + keys.has("w") - keys.has("s");
+  th.value = +th.value + 0.5 * keys.has("w") - 0.5 * keys.has("s");
   if (keys.has("a") || keys.has("d"))
     pt.value = 70 * (keys.has("d") - keys.has("a"));
   change();

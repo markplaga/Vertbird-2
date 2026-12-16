@@ -13,6 +13,14 @@ const { chromium } = require("playwright");
     p.on("pageerror", console.error);
     await p.goto("http://localhost:8092/?relay=ws://localhost:8092/ws");
     await p.waitForTimeout(400);
+    await p.evaluate(() => {
+      const m = document.getElementById("mode");
+      if (m.length !== 13) throw Error("Missing playsets");
+      for (let i = 12; i >= 0; i--) {
+        m.selectedIndex = i;
+        m.onchange();
+      }
+    });
     await p.evaluate(() => document.querySelector("#pair").click());
     let r = await b.newPage({ viewport: { width: 390, height: 840 } });
     await p.waitForFunction(() => document.querySelector("#link").href);

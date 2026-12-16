@@ -87,7 +87,7 @@ select {
 #goal {
   margin-top: 12px;
   font-weight: bold;
-  max-width: 300px;
+  max-width: min(355px, 92vw);
   line-height: 1.5;
 }
 footer {
@@ -314,5 +314,21 @@ form button {
   }
   .remote input[type="range"] {
     margin: 18px 0;
+  }
+}
+#goal:not(:empty) {
+  background: #151b20e6;
+  color: white;
+  border-radius: 12px;
+  padding: 10px 14px;
+  width: max-content;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  select {
+    font-size: 12px;
+    max-width: 47vw;
+    padding-left: 10px;
+    border-right-width: 6px;
   }
 }
