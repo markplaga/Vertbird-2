@@ -26,7 +26,7 @@ import { makeBoom } from "./boom.js";
 import { makeRooms } from "./rooms.js";
 import { set, display } from "./controls.js";
 const scene = new T.Scene(),
-  cam = new T.PerspectiveCamera(33, 1, 0.05, 100),
+  cam = new T.PerspectiveCamera(33, 1, 0.05, 150),
   renderer = new T.WebGLRenderer({ antialias: true }),
   V = T.Vector3,
   pi = Math.PI;

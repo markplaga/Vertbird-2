@@ -34,7 +34,7 @@ The first local interaction unlocks browser audio. Reset replays the spin-up wit
 
 ## Places to fly
 
-Switch the environment on either the simulator or the paired phone, including during fullscreen flight. This keeps the same mission and aircraft state. The three Poly Haven settings below use 360° photographs for the background, reflections and ambient lighting. The tabletop and toy are 3D. The distant room stays fixed when the camera translates. Use [Studio](https://markplaga.github.io/Vertbird-2/docs/?room=3) for the original plain surface.
+Switch the environment on either the simulator or the paired phone, including during fullscreen flight. This keeps the same mission and aircraft state. The three Poly Haven settings below use 360° photographs for the background, reflections and ambient lighting. The room, floor and four-legged table share a single 3D coordinate system. The chase camera moves through this space, so nearby edges naturally pass faster than distant walls. Scroll out in the starting view to see the legs and floor. Use [Studio](https://markplaga.github.io/Vertbird-2/docs/?room=3) for the original plain surface.
 
 | Setting | Panorama and tabletop from [Poly Haven](https://polyhaven.com/license) under CC0 |
 | --- | --- |

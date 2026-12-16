@@ -11,6 +11,11 @@ const { chromium } = require("playwright");
     let ctx = await b.newContext({ viewport: { width: 520, height: 360 } });
     let p = await ctx.newPage();
     p.on("pageerror", console.error);
+    const shaderErrors = [];
+    p.on("console", (message) => {
+      if (message.text().includes("Shader Error"))
+        shaderErrors.push(message.text());
+    });
     await p.addInitScript(() => {
       const original = AudioNode.prototype.connect;
       AudioNode.prototype.connect = function (target, ...args) {
@@ -124,6 +129,7 @@ const { chromium } = require("playwright");
     await replacement.goto(url);
     await replacement.waitForSelector('[data-c="restore"]');
     await p.waitForSelector("#modal", { state: "hidden" });
+    if (shaderErrors.length) throw Error(shaderErrors.join("\n"));
     await replacement.click('[data-c="restore"]');
     await p.waitForSelector("footer");
     console.log(

@@ -103,3 +103,65 @@ for (const length of [50, 53.34, 55, 60, 65, 70]) {
 console.log(
   "72 routes passed, including 216 deliveries, height requirements and resets",
 );
+
+import {
+  settings,
+  buildTable,
+  floorY,
+  roomGeometry,
+} from "./public/room-geometry.mjs";
+const roomScene = new T.Scene();
+const { table, legs } = buildTable(roomScene);
+roomScene.updateMatrixWorld(true);
+const camera = new T.PerspectiveCamera(40, 1.6, 0.05, 150);
+const ray = new T.Raycaster();
+assert.equal(legs.length, 4);
+for (const [name, photo, , yaw, , , , focus] of settings) {
+  const geometry = photo
+    ? roomGeometry(focus, yaw)
+    : new T.PlaneGeometry(160, 160)
+        .rotateX(-Math.PI / 2)
+        .translate(0, floorY, 0);
+  const shell = new T.Mesh(
+    geometry,
+    new T.MeshBasicMaterial({ side: T.DoubleSide }),
+  );
+  for (const leg of legs) {
+    const bounds = new T.Box3().setFromObject(leg);
+    assert.ok(Math.abs(bounds.max.y - (table.position.y - 0.27)) < 1e-5, name);
+    for (const x of [bounds.min.x, bounds.max.x])
+      for (const z of [bounds.min.z, bounds.max.z]) {
+        ray.set(new T.Vector3(x, 1, z), new T.Vector3(0, -1, 0));
+        assert.ok(
+          Math.abs(ray.intersectObject(shell)[0].point.y - bounds.min.y) < 1e-5,
+          name,
+        );
+      }
+  }
+  if (!photo) continue;
+  // Sweep the chase camera around the hub. The azimuth must advance once
+  // around a stationary room without reversing or jumping at the UV seam.
+  let lastU,
+    total = 0;
+  for (let i = 0; i <= 72; i++) {
+    const angle = (i * Math.PI) / 36;
+    const turn = (v) => v.applyAxisAngle(new T.Vector3(0, 1, 0), angle);
+    camera.position.copy(turn(new T.Vector3(-2, 3.15, 12)));
+    camera.lookAt(turn(new T.Vector3(0, 1.5, 8)));
+    camera.updateMatrixWorld();
+    ray.setFromCamera(new T.Vector2(0, 0), camera);
+    ray.ray.direction.setY(0).normalize();
+    const hit = ray.intersectObject(shell)[0];
+    assert.ok(hit && hit.distance < camera.far, name);
+    if (i) {
+      const delta = (lastU - hit.uv.x + 1) % 1;
+      assert.ok(delta > 0 && delta < 0.05, name);
+      total += delta;
+    }
+    lastU = hit.uv.x;
+  }
+  assert.ok(Math.abs(total - 1) < 1e-5, name);
+}
+console.log(
+  "All four feet grounded in eight settings and full chase rotation verified in seven panoramas",
+);
