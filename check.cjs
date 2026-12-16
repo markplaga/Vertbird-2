@@ -74,10 +74,20 @@ const { chromium } = require("playwright");
     await r.click("#audio");
     await p.waitForFunction(() => window.rms() > 0.01);
     console.log("Remote mute and unmute passed");
-    await r.selectOption("#room", { index: 0 });
-    await p.waitForFunction(
-      () => document.getElementById("room").selectedIndex === 0,
-    );
+    for (const [index, photo] of [
+      [4, "loft"],
+      [5, "park"],
+      [6, "base"],
+      [7, "pier"],
+    ]) {
+      await r.selectOption("#room", { index });
+      await p.waitForFunction(
+        (expected) => document.body.dataset.environment === expected,
+        photo,
+        { timeout: 60000 },
+      );
+    }
+    console.log("Four new rooms loaded from fullscreen remote");
     await r.selectOption("#choose", { index: 2 });
     await p.waitForFunction(
       () => document.querySelector("#mode").selectedIndex === 2,

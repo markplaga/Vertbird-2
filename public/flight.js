@@ -416,25 +416,23 @@ for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
 
 let state,
   mission,
-  phase,
-  time,
-  target,
+  route,
   camera = 0;
-// Each course has its own paint, terrain, recovery item, approach and drift rate.
+// Each course has its own paint, terrain, recovery item, and drift rate.
 const sets = [
-  ["Free flight", "", 0xf54b10, 0xd1cbc0, 0, 0],
-  ["Capsule recovery", "capsule", 0xf34c16, 0x739da5, 1.65, 0],
-  ["Rescue ship", "life ring", 0xf7f3e9, 0x3888a4, 2.12, 0.12],
-  ["Okanagan logging", "logs", 0xe6b61c, 0x81975f, 2.75, 0],
-  ["Night patrol", "beacon", 0xb8ff49, 0x354964, 4.4, 0.09],
-  ["Air police", "patrol car", 0x1257b8, 0x9b9993, 2.9, 0.25],
-  ["Polar adventure", "sled", 0x146ac9, 0xbcdde4, 3.6, -0.08],
-  ["Paramedic rescue", "medical kit", 0xf5f3ec, 0xa6b696, 1.9, 0],
-  ["Airborne rescue", "stretcher", 0xffba18, 0x999574, 3.2, 0],
-  ["Urban patrol", "radio", 0x363d45, 0x889498, 4.1, -0.16],
-  ["Lunar expedition", "sample", 0xdddfe7, 0x95929d, 2.54, 0],
-  ["Orbital salvage", "satellite", 0xff7f24, 0x222640, 3.4, -0.21],
-  ["Desert rally", "fuel drum", 0x879558, 0xd9ac74, 4.65, 0.15],
+  ["Free flight", "", 0xf54b10, 0xd1cbc0, 0],
+  ["Capsule recovery", "capsule", 0xf34c16, 0x739da5, 0],
+  ["Rescue ship", "life ring", 0xf7f3e9, 0x3888a4, 0.12],
+  ["Okanagan logging", "logs", 0xe6b61c, 0x81975f, 0],
+  ["Night patrol", "beacon", 0xb8ff49, 0x354964, 0.09],
+  ["Air police", "patrol car", 0x1257b8, 0x9b9993, 0.25],
+  ["Polar adventure", "sled", 0x146ac9, 0xbcdde4, -0.08],
+  ["Paramedic rescue", "medical kit", 0xf5f3ec, 0x448b9f, 0],
+  ["Airborne rescue", "stretcher", 0xffba18, 0x999574, 0],
+  ["Urban patrol", "radio", 0x363d45, 0x889498, -0.16],
+  ["Lunar expedition", "sample", 0xdddfe7, 0x95929d, 0],
+  ["Orbital salvage", "satellite", 0xff7f24, 0x222640, -0.21],
+  ["Desert rally", "fuel drum", 0x879558, 0xd9ac74, 0.15],
 ];
 const mode = $("mode");
 mode.replaceChildren(...sets.map(([label]) => new Option(label)));
@@ -496,12 +494,8 @@ for (let z of [-0.12, 0.12, 0])
   );
 box(cargo[4], yellow, 0, 0.14, 0, 0.42, 0.28, 0.36);
 box(cargo[4], black, 0, 0.14, 0, 0.078, 0.29, 0.37);
-const ring = mesh(
-  scene,
-  new T.TorusGeometry(0.53, 0.045, 12, 64),
-  new T.MeshBasicMaterial({ color: 0xff6500 }),
-);
-ring.rotation.x = pi / 2;
+import { createRoute } from "./deliveries.mjs";
+const courses = [];
 const sling = group(heli, 0, 0.2, 0);
 const cable = rod(sling, metal, [0, 0, 0], [0, -0.67, 0], 0.012);
 const hook = mesh(
@@ -515,6 +509,7 @@ const hook = mesh(
 const applyRoom = makeRooms(scene, ground, sun, $("room"), R);
 $("room").onchange = () => {
   applyRoom(mission);
+  if (camera === 0) resize();
   const url = new URL(location.href);
   url.searchParams.set("room", $("room").value);
   history.replaceState(null, "", url);
@@ -529,6 +524,12 @@ function resize() {
     cam.fov += 4;
     cam.updateProjectionMatrix();
   }
+  if ($("room").selectedIndex >= 4) {
+    orbit.target.set(-0.32, R * 0.165, R * 0.55);
+    cam.position.set(-0.32, R * 0.74, R * 2.99);
+    orbit.update();
+    return;
+  }
   orbit.target.set(-0.32, 0.25, R * (mission ? 0.38 : 0.67));
   cam.position.set(
     -0.32,
@@ -539,17 +540,13 @@ function resize() {
 }
 onresize = resize;
 resize();
-let deliveries, required, clearance, cleared;
 function reset() {
+  route?.reset();
+  if (route) route.root.visible = false;
   mission = $("mode").selectedIndex;
-  phase = time = deliveries = 0;
-  required = mission === 3 ? 3 : [4, 7, 9].includes(mission) ? 2 : 1;
-  clearance =
-    mission === 8 ? 22 : mission === 10 ? 28 : mission === 11 ? 18 : 0;
-  cleared = !clearance;
   state = { ...initial(), h: 0.11 + (mission ? 0.545 : 0), power: 0 };
   set(50, 0);
-  target = start + sets[mission][4];
+
   buildWorld(
     mission,
     R,
@@ -563,14 +560,24 @@ function reset() {
   });
   paint.color.set(sets[mission][2]);
   stripe.color.set([2, 7].includes(mission) ? 0xe0250e : 0xf8f5ef);
-  cargo.forEach((o, i) => {
-    if (o) {
-      o.visible = i === mission;
-      scene.add(o);
-      o.position.set(R * Math.sin(target), 0.03, R * Math.cos(target));
+  route = null;
+  if (mission) {
+    cargo[mission].removeFromParent();
+    if (!courses[mission]) {
+      courses[mission] = createRoute(
+        mission,
+        R,
+        cargo[mission],
+        sling,
+        sets[mission][4],
+        sets[mission][1],
+      );
+      scene.add(courses[mission].root);
     }
-  });
-  ring.visible = cable.visible = hook.visible = !!mission;
+    route = courses[mission];
+    route.root.visible = true;
+  }
+  cable.visible = hook.visible = !!mission;
   const night = mission === 4 || mission === 11;
   document.body.classList.toggle("night", night);
   scene.fog.color.set(night ? 0x172334 : 0xeeeae3);
@@ -603,18 +610,30 @@ const near = (a) =>
 function frame(now) {
   const dt = Math.max(0, Math.min(0.1, (now - prev) / 1000));
   prev = now;
-  const groundHeight = near(start) < 0.12 ? 0.11 : 0;
-  const min = groundHeight + (mission ? (phase === 1 ? 0.85 : 0.545) : 0);
+  const groundHeight =
+    near(start) < 0.12 ? 0.11 : (route?.floor(state.angle) ?? 0);
+  const underslung = route ? (route.loaded ? 0.85 : 0.545) : 0;
+  const min = groundHeight + underslung;
+  const previousAngle = state.angle;
   if (started)
     step(
       state,
       dt,
       +$("th").value / 100,
       +$("pt").value / 100,
-      phase === 1,
+      !!route?.loaded,
       min,
     );
-  const { angle, h, power, speed } = state;
+  // A low approach catches the edge. Climb to clear the deck before crossing.
+  if (
+    route &&
+    route.floor(state.angle) > groundHeight + 0.1 &&
+    state.h < route.floor(state.angle) + underslung
+  ) {
+    state.angle = previousAngle;
+    state.speed = 0;
+  }
+  const { angle, h, power } = state;
   const pose = vibratingPose(state);
   pivot.rotation.y = pose.angle;
   flex(pose.bend);
@@ -630,58 +649,8 @@ function frame(now) {
   rotor.rotation.y = state.rotorPhase;
   tail.rotation.z += dt * power * 127;
   sound(power);
-  if (mission) {
-    if (started && phase < 2) time += dt;
-    if (phase === 1 && (h - 0.11) * cm >= clearance) cleared = true;
-    let item = cargo[mission];
-    if (!phase) {
-      if (started) target += sets[mission][5] * dt;
-      item.position.set(R * Math.sin(target), 0.035, R * Math.cos(target));
-      item.rotation.y = target;
-    }
-    if (
-      !phase &&
-      near(start) > 0.24 &&
-      near(target) < 0.079 &&
-      h < 1.02 &&
-      Math.abs(speed) < 0.65
-    ) {
-      phase = 1;
-      sling.add(item);
-      item.position.set(0, -1.05, 0);
-      item.rotation.y = 0;
-    }
-    if (
-      phase === 1 &&
-      cleared &&
-      near(start) < 0.112 &&
-      h < 1.16 &&
-      Math.abs(speed) < 0.65
-    ) {
-      phase = 2;
-      scene.add(item);
-      item.position.copy(pad.position);
-      item.position.y = 0.11;
-      deliveries++;
-      if (deliveries < required) {
-        phase = 0;
-        target = start + (deliveries === 1 ? -1.85 : 1.55);
-      }
-    }
-    let a = phase ? start : target;
-    ring.position.set(R * Math.sin(a), phase ? 0.136 : 0.04, R * Math.cos(a));
-    ring.visible = phase < 2 && !(phase === 1 && !cleared);
-    $("goal").textContent = [
-      (required > 1 ? deliveries + 1 + "/" + required + " · " : "") +
-        "Collect " +
-        sets[mission][1] +
-        " · Slow below 7 cm",
-      cleared
-        ? "Return to H below 8 cm"
-        : "Lift cargo above " + clearance + " cm",
-      "Delivered in " + time.toFixed(1) + " s · Reset to retry",
-    ][phase];
-  } else $("goal").textContent = "";
+  if (started) route?.update(state, dt);
+  $("goal").textContent = route?.goal() ?? "";
   if (camera === 1) {
     orbit.target.set(0, 0, R * 0.42);
     cam.position.set(0, R * 3.9, R * 1.98);
@@ -695,11 +664,22 @@ function frame(now) {
   } else if (near(start) > 0.29 || h > 2.25) {
     const climb = T.MathUtils.smoothstep(h, 2.25, 5.1);
     orbit.target.lerp(
-      new V(0, R * 0.235 * climb, R * 0.41),
+      new V(
+        0,
+        R *
+          ($("room").selectedIndex >= 4
+            ? 0.155 + 0.115 * climb
+            : 0.235 * climb),
+        R * 0.41,
+      ),
       1 - Math.exp(-6 * dt),
     );
     cam.position.lerp(
-      new V(0, R * (1.23 - 0.22 * climb), R * (3.13 + 0.37 * climb)),
+      new V(
+        0,
+        R * ($("room").selectedIndex >= 4 ? 0.88 : 1.23 - 0.22 * climb),
+        R * (3.13 + 0.37 * climb),
+      ),
       1 - Math.exp(-6 * dt),
     );
     orbit.update();

@@ -48,3 +48,58 @@ clearSightline(city, direction.clone().multiplyScalar(13).setY(2), focus);
 assert.equal(hospital.visible, false);
 clearSightline(city, new T.Vector3(0, 15, 0), focus);
 assert.equal(hospital.visible, true);
+
+import { createRoute, routes } from "./public/deliveries.mjs";
+import { home } from "./public/dynamics.mjs";
+for (const length of [50, 53.34, 55, 60, 65, 70]) {
+  const R = length / 7.5;
+  for (let mode = 1; mode < routes.length; mode++) {
+    const sling = new T.Group();
+    const route = createRoute(mode, R, new T.Group(), sling, 0.12, "cargo");
+    const [, angle, height, , clearance] = routes[mode];
+    const fly = (angle, h, speed = 0) => route.update({ angle, h, speed }, 0);
+    const homeBase = route.floor(home);
+    assert.equal(homeBase, 0);
+    for (const index of [2, 0, 1]) {
+      route.update({ angle: home, h: 2, speed: 0 }, 1);
+      const load = route.loads[index];
+      assert.ok(load.ring.visible);
+      assert.equal(route.floor(load.angle), load.y);
+      fly(load.angle, load.y + 1.4);
+      fly(load.angle, load.y + 0.74, 1);
+      assert.equal(route.loaded, false);
+      fly(load.angle, load.y + 0.74);
+      assert.equal(sling.children[0], load.item);
+      const n = route.delivered;
+      fly(home, 0.96);
+      assert.equal(route.delivered, n);
+      const dest = angle + Math.atan2([-1.18, 1.18, 0][n], R);
+      assert.equal(route.floor(dest), height + 0.02);
+      if (clearance) {
+        fly(dest, height + 1);
+        assert.equal(route.delivered, n);
+      }
+      fly(dest, 4.2);
+      fly(dest, height + 1, 1);
+      assert.equal(route.delivered, n);
+      fly(dest, height + 1);
+      assert.equal(route.delivered, n + 1);
+      assert.equal(load.item.parent, route.site);
+      assert.equal(load.item.position.y, height + 0.025);
+    }
+    assert.equal(new Set(route.loads.map((l) => l.item.position.x)).size, 3);
+    assert.match(route.goal(), /3\/3 delivered/);
+    route.reset();
+    fly(route.loads[1].angle, route.loads[1].y + 0.72);
+    assert.ok(route.loaded);
+    route.reset();
+    assert.equal(sling.children.length, 0);
+    assert.equal(route.delivered, 0);
+    assert.ok(
+      route.loads.every((l) => l.item.parent === l.source && l.ring.visible),
+    );
+  }
+}
+console.log(
+  "72 routes passed, including 216 deliveries, height requirements and resets",
+);

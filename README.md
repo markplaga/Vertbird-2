@@ -10,7 +10,23 @@ Run `npm ci` and `npm start` with Node 22 or newer. Open http://localhost:8080 o
 
 - Tap **Start with sound** or **Pair remote** on the simulator to start the motor on the pad. W/S change throttle. Raise power a little above 50% to lift off. Around 50% holds altitude after the rotor settles. Hold D or A to tilt forward or backward. Release to coast. Both sliders support touch.
 - Drag to orbit and scroll to zoom in the starting view. The camera button cycles through automatic, overhead and chase views. The speaker button mutes or restores motor sound. Audio plays on the simulator device.
-- Pick a mission to start the timer. Fly toward the small orange ring, release pitch to slow down and lower the hook until the cargo attaches. Raise throttle and return to H. Slow down and lower the load for automatic delivery. Reset retries the current mode.
+- Each of the 12 missions starts with three orange pickup rings. Choose any load, slow down and lower the hook to attach it. Climb above the destination, line up with the green ring and gently lower the load. If the hook catches a deck edge, climb before moving forward. Each delivery stays in its own spot. The timer stops after the third delivery. Free flight has no objectives.
+- Try [Paramedic Rescue](https://markplaga.github.io/Vertbird-2/docs/?set=7&room=6) to ferry supplies from three boats to the hospital roof. The overhead camera helps align the hook. The phone shows the same instructions and delivery count during fullscreen flight.
+
+| Mission | Cargo | Destination |
+| --- | --- | --- |
+| Capsule recovery | Capsules | Recovery ship |
+| Rescue ship | Life rings | Rescue ship |
+| Okanagan logging | Log bundles | Sawmill |
+| Night patrol | Beacons | Light station |
+| Air police | Patrol cars | Police garage |
+| Polar adventure | Sleds | Polar camp |
+| Paramedic rescue | Medical kits | Hospital roof |
+| Airborne rescue | Stretchers | Field clinic after climbing to 22 cm |
+| Urban patrol | Radios | Radio station |
+| Lunar expedition | Samples | Lunar lab after climbing to 28 cm |
+| Orbital salvage | Satellites | Space dock after climbing to 18 cm |
+| Desert rally | Fuel drums | Pit lane |
 
 ## Motor and startup
 
@@ -18,13 +34,20 @@ The first local interaction unlocks browser audio. Reset replays the spin-up wit
 
 ## Places to fly
 
-Switch the environment on either the simulator or the paired phone, including during fullscreen flight. This keeps the same mission and aircraft state. All three photographic settings use a 360° panorama for the background, reflections and ambient lighting. The tabletop and toy are 3D. The distant room stays fixed when the camera translates. Use [Studio](https://markplaga.github.io/Vertbird-2/docs/?room=3) for the original plain surface.
+Switch the environment on either the simulator or the paired phone, including during fullscreen flight. This keeps the same mission and aircraft state. The three Poly Haven settings below use 360° photographs for the background, reflections and ambient lighting. The tabletop and toy are 3D. The distant room stays fixed when the camera translates. Use [Studio](https://markplaga.github.io/Vertbird-2/docs/?room=3) for the original plain surface.
 
 | Setting | Panorama and tabletop from [Poly Haven](https://polyhaven.com/license) under CC0 |
 | --- | --- |
 | [Living room](https://markplaga.github.io/Vertbird-2/docs/?room=0) | [Lythwood Lounge](https://polyhaven.com/a/lythwood_lounge) and [Wood Table 001](https://polyhaven.com/a/wood_table_001) |
 | [Aircraft workshop](https://markplaga.github.io/Vertbird-2/docs/?room=1) | [Aircraft Workshop 01](https://polyhaven.com/a/aircraft_workshop_01) and [Metal Plate](https://polyhaven.com/a/metal_plate) |
 | [Back garden](https://markplaga.github.io/Vertbird-2/docs/?room=2) | [Suburban Garden](https://polyhaven.com/a/suburban_garden) and [Weathered Planks](https://polyhaven.com/a/weathered_planks) |
+
+Four more settings use original AI-generated panoramas and the tabletop textures credited above. The people are part of the static backdrop. You control the 3D helicopter in the foreground.
+
+- [Manhattan apartment](https://markplaga.github.io/Vertbird-2/docs/?room=4)
+- [Park spectators](https://markplaga.github.io/Vertbird-2/docs/?room=5)
+- [Air Force base](https://markplaga.github.io/Vertbird-2/docs/?room=6)
+- [Sunset boardwalk](https://markplaga.github.io/Vertbird-2/docs/?room=7)
 
 ## Boom flex
 

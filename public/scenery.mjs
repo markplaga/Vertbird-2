@@ -181,19 +181,37 @@ export function buildWorld(i, R, g, air, item, paint) {
     }
   }
   if ([4, 5, 7, 9].includes(i)) {
-    halo(R, 0.6, 0.009, 0x43484c);
-    for (let k = 0; k < 48; k++) {
-      const a = (k * pi) / 24;
-      box(
-        g,
-        yellow,
-        Math.sin(a) * R,
-        0.021,
-        Math.cos(a) * R,
-        0.39,
-        0.01,
-        0.036,
-      ).rotation.y = a;
+    if (i === 7) {
+      // Harbor channel between the hospital and the rescue boats.
+      for (let k = 0; k < 55; k++) {
+        const a = k * 2.4,
+          r = R * (0.38 + (0.59 * ((k * 37) % 55)) / 55);
+        box(
+          g,
+          ice,
+          r * Math.sin(a),
+          0.012,
+          r * Math.cos(a),
+          0.14 + (k % 5) * 0.08,
+          0.01,
+          0.026,
+        );
+      }
+    } else {
+      halo(R, 0.6, 0.009, 0x43484c);
+      for (let k = 0; k < 48; k++) {
+        const a = (k * pi) / 24;
+        box(
+          g,
+          yellow,
+          Math.sin(a) * R,
+          0.021,
+          Math.cos(a) * R,
+          0.39,
+          0.01,
+          0.036,
+        ).rotation.y = a;
+      }
     }
     for (let j = 0; j < 6; j++)
       tower(

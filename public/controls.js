@@ -228,7 +228,10 @@ if (phone) {
         }
 
         if (m.t === "cmd") {
-          if (/^room[0-3]$/.test(m.c)) {
+          if (
+            /^room[0-9]+$/.test(m.c) &&
+            Number(m.c.slice(4)) < $("room").length
+          ) {
             $("room").selectedIndex = Number(m.c.slice(4));
             $("room").onchange();
           }
