@@ -1,0 +1,318 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #202222;
+  font:
+    15px Arial,
+    sans-serif;
+  overflow: hidden;
+  background: #eeeae3;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  touch-action: none;
+}
+header,
+strong,
+nav,
+footer,
+small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  padding: 30px 3vw;
+}
+strong {
+  font: italic 1000 29px Arial;
+  letter-spacing: -1.6px;
+  gap: 8px;
+  -webkit-text-stroke: 1px;
+}
+nav {
+  gap: 9px;
+}
+button,
+select {
+  background: #ffffffd9;
+  border: 1px solid #0001;
+  border-radius: 50px;
+  height: 44px;
+  min-width: 44px;
+  font: 22px Arial;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 5px #0001;
+}
+button:hover,
+select:hover {
+  background: white;
+  transform: translateY(-1px);
+}
+button svg {
+  vertical-align: middle;
+}
+#pair,
+select {
+  padding: 0 18px;
+  font: bold 14px Arial;
+}
+#pair {
+  background: #212324;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#pair:before {
+  content: "";
+  width: 9px;
+  height: 16px;
+  border: 1.7px solid;
+  border-radius: 3px;
+}
+section {
+  margin-left: 3vw;
+}
+select {
+  height: 38px;
+  border-right: 12px solid transparent;
+  padding-left: 15px;
+}
+#goal {
+  margin-top: 12px;
+  font-weight: bold;
+  max-width: 300px;
+  line-height: 1.5;
+}
+footer {
+  position: fixed;
+  bottom: 4vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(720px, 94%);
+  background: linear-gradient(#303335, #191b1c);
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 23px;
+  padding: 22px 30px;
+  box-shadow:
+    0 14px 28px #23170538,
+    inset 0 1px #ffffff24;
+  gap: 4%;
+}
+label {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: bold;
+}
+b {
+  float: right;
+  color: #ff753d;
+  font: bold 15px monospace;
+}
+input {
+  appearance: none;
+  width: 100%;
+  margin: 18px 0 14px;
+  height: 6px;
+  background: linear-gradient(to right, #ff6325 var(--v), #101112 var(--v));
+  border-radius: 10px;
+  box-shadow: 0 1px #ffffff30;
+  cursor: pointer;
+  touch-action: none;
+}
+input::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ff641f;
+  border: 4px solid white;
+  box-shadow: 0 2px 5px #0008;
+}
+small {
+  color: #bcbec0;
+  text-transform: uppercase;
+  font: 11px monospace;
+  letter-spacing: 1px;
+}
+span {
+  color: white;
+  background: #ffffff12;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+article {
+  border-inline: 1px solid #ffffff24;
+  padding: 0 5%;
+  text-align: center;
+}
+article small {
+  justify-content: center;
+}
+output {
+  display: block;
+  font: bold 23px monospace;
+  margin: 7px 0;
+  white-space: nowrap;
+}
+dialog {
+  border: none;
+  text-align: center;
+  border-radius: 20px;
+  padding: 24px;
+  max-width: 95%;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #15161988;
+}
+#closeBtn {
+  float: right;
+}
+a {
+  color: #c34005;
+}
+.remote {
+  background: #222527;
+  color: white;
+  padding: 5vw;
+}
+.remote footer {
+  position: static;
+  transform: none;
+  margin: 20px auto;
+  flex-direction: column;
+  gap: 26px;
+}
+.remote label {
+  width: 100%;
+}
+.remote input {
+  margin: 30px 0;
+}
+.remote span {
+  display: none;
+}
+.remote {
+  overflow: auto;
+}
+.night {
+  color: white;
+  background: #172334;
+}
+.night button,
+.night select {
+  color: black;
+}
+@media (max-width: 700px) {
+  header {
+    padding: 19px 3vw;
+  }
+  strong {
+    font-size: 18px;
+    gap: 3px;
+  }
+  strong svg {
+    width: 26px;
+  }
+  nav {
+    gap: 4px;
+  }
+  button {
+    min-width: 34px;
+    height: 35px;
+    font-size: 18px;
+  }
+  #pair {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  #pair:before,
+  span {
+    display: none;
+  }
+  footer {
+    padding: 16px 12px;
+    gap: 3%;
+    bottom: 2vh;
+  }
+  article {
+    padding: 0 3%;
+  }
+  output {
+    font-size: 16px;
+  }
+  label,
+  b {
+    font-size: 12px;
+  }
+  small {
+    font-size: 9px;
+  }
+}
+@media (max-height: 530px) {
+  header {
+    padding: 8px 2vw;
+  }
+  footer {
+    padding: 10px 18px;
+    bottom: 1vh;
+    width: 65%;
+  }
+  footer small {
+    display: none;
+  }
+  input {
+    margin-bottom: 4px;
+  }
+}
+#pin {
+  width: 155px;
+  height: 44px;
+  background: white;
+  padding: 10px;
+  font-size: 18px;
+  border-radius: 10px;
+  margin-right: 10px;
+  touch-action: auto;
+}
+form button {
+  font-size: 16px;
+  padding: 0 15px;
+}
+#code {
+  letter-spacing: 6px;
+}
+.remote nav button {
+  font-size: 14px;
+  padding: 0 15px;
+}
+.remote nav {
+  justify-content: center;
+  margin-top: 15px;
+}
+.remote label {
+  flex: auto;
+}
+.remote footer {
+  padding: 18px;
+}
+.remote article {
+  border: none;
+}
+@media (max-height: 680px) {
+  .remote footer {
+    gap: 10px;
+  }
+  .remote input[type="range"] {
+    margin: 18px 0;
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>Vertibird | Flight simulator</title>
+<link rel="stylesheet" href="style.css" />
+<header>
+  <strong
+    ><svg viewBox="0 0 44 36" width="44">
+      <path
+        fill="#fa5119"
+        d="M0 5h11l11 19L33 5h11L25 35h-6zM15 5h14l-7 12z"
+      /></svg
+    >VERTIBIRD</strong
+  >
+  <nav>
+    <button id="sound" title="Toggle audio">♩</button
+    ><button id="view" title="Change camera"></button
+    ><button id="reset" title="Reset flight">↺</button
+    ><button id="pair">Pair remote</button>
+  </nav>
+</header>
+<section>
+  <select id="mode" aria-label="Flight mode">
+    <option>Free flight</option>
+    <option>Capsule recovery</option>
+    <option>Sea rescue</option>
+    <option>Logging run</option>
+    <option>Night patrol</option>
+  </select>
+  <div id="goal"></div>
+</section>
+<dialog id="modal">
+  <button id="closeBtn">×</button>
+  <h2>Pair remote</h2>
+  <h2 id="code"></h2>
+  Scan or enter this code on the remote.<br /><img id="qr" /><br /><a
+    id="link"
+  ></a>
+  <p id="statusText"></p>
+</dialog>
+<script type="module" src="flight.js"></script>

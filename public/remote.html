@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>Vertibird remote</title><link rel="stylesheet" href="style.css" />
+<body class="remote">
+  <strong>VERTIBIRD</strong>
+  <form>
+    <input
+      id="pin"
+      placeholder="Six-digit code"
+      inputmode="numeric"
+      maxlength="6"
+      required
+    /><button>Connect</button>
+  </form>
+  <p id="connection">Enter the code from Pair remote.</p>
+  <div id="goal"></div>
+  <nav>
+    <button data-c="start">Reset</button><button data-c="view">Camera</button
+    ><button data-c="next">Next mode</button>
+  </nav>
+  <script type="module" src="controls.js"></script>
+</body>

@@ -1,0 +1,34 @@
+{
+  "name": "vertbird-2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node check.cjs",
+    "start": "npm run build && node server.cjs",
+    "build": "mkdir -p docs && cp public/*.html public/style.css docs && esbuild public/flight.js public/controls.js --bundle --format=esm --splitting --minify --outdir=docs --chunk-names=shared"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markplaga/Vertbird-2.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/markplaga/Vertbird-2/issues"
+  },
+  "homepage": "https://github.com/markplaga/Vertbird-2#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "three": "^0.187.0",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3"
+  }
+}
