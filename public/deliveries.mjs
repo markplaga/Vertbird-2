@@ -13,6 +13,7 @@ import {
   yellow,
   mat,
 } from "./scenery.mjs";
+import { mountHeight, payloadDepth } from "./hook.mjs";
 import { cm } from "./dynamics.mjs";
 
 // Angles are absolute so the landing sites line up with the scenery on the rim.
@@ -170,11 +171,11 @@ export function createRoute(i, R, model, sling, drift, label) {
       const l = loads.find(
         (l) => l.ring.visible && distance(s.angle, l.angle) < 0.62,
       );
-      if (!l || !slow || s.h > l.y + 1.02) return;
+      if (!l || !slow || s.h < l.y + 0.6 || s.h > l.y + 1.02) return;
       held = l;
       cleared = !clearance;
       sling.add(l.item);
-      l.item.position.set(0, -1.05, 0);
+      l.item.position.set(0, -mountHeight - payloadDepth, 0);
     } else {
       if ((s.h - 0.11) * cm >= clearance) cleared = true;
       if (

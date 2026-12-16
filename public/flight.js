@@ -496,16 +496,9 @@ box(cargo[4], yellow, 0, 0.14, 0, 0.42, 0.28, 0.36);
 box(cargo[4], black, 0, 0.14, 0, 0.078, 0.29, 0.37);
 import { createRoute } from "./deliveries.mjs";
 const courses = [];
-const sling = group(heli, 0, 0.2, 0);
-const cable = rod(sling, metal, [0, 0, 0], [0, -0.67, 0], 0.012);
-const hook = mesh(
-  sling,
-  new T.TorusGeometry(0.063, 0.014, 12, 32, pi * 1.55),
-  black,
-  0,
-  -0.68,
-  0,
-);
+import { buildHook, mountHeight, mountX, landingHeight } from "./hook.mjs";
+const pickup = buildHook(heli);
+const { sling } = pickup;
 const applyRoom = makeRooms(scene, ground, sun, $("room"), R);
 $("room").onchange = () => {
   applyRoom(mission);
@@ -544,7 +537,7 @@ function reset() {
   route?.reset();
   if (route) route.root.visible = false;
   mission = $("mode").selectedIndex;
-  state = { ...initial(), h: 0.11 + (mission ? 0.545 : 0), power: 0 };
+  state = { ...initial(), h: 0.11, power: 0 };
   set(50, 0);
 
   buildWorld(
@@ -577,7 +570,7 @@ function reset() {
     route = courses[mission];
     route.root.visible = true;
   }
-  cable.visible = hook.visible = !!mission;
+  pickup.reset();
   const night = mission === 4 || mission === 11;
   document.body.classList.toggle("night", night);
   scene.fog.color.set(night ? 0x172334 : 0xeeeae3);
@@ -607,13 +600,15 @@ let prev = performance.now(),
   last = 0;
 const near = (a) =>
   Math.abs(Math.atan2(Math.sin(state.angle - a), Math.cos(state.angle - a)));
+function surfaceHeight() {
+  return near(start) < 0.12 ? 0.11 : (route?.floor(state.angle) ?? 0);
+}
 function frame(now) {
   const dt = Math.max(0, Math.min(0.1, (now - prev) / 1000));
   prev = now;
-  const groundHeight =
-    near(start) < 0.12 ? 0.11 : (route?.floor(state.angle) ?? 0);
-  const underslung = route ? (route.loaded ? 0.85 : 0.545) : 0;
-  const min = groundHeight + underslung;
+  const groundHeight = surfaceHeight();
+  const approachSpeed = state.speed;
+  const min = landingHeight(groundHeight, route?.loaded);
   const previousAngle = state.angle;
   if (started)
     step(
@@ -628,7 +623,7 @@ function frame(now) {
   if (
     route &&
     route.floor(state.angle) > groundHeight + 0.1 &&
-    state.h < route.floor(state.angle) + underslung
+    state.h < landingHeight(route.floor(state.angle), route.loaded)
   ) {
     state.angle = previousAngle;
     state.speed = 0;
@@ -642,7 +637,12 @@ function frame(now) {
   attachment.position.set(0, rise, r);
   // The local Z axis runs along the end of the boom. Pitch around it
   // first, then bank the entire mount, including the rotor and skids.
-  attachment.rotation.set(-bank, 0, -tilt, "XYZ");
+  // Seat both skids on contact, then restore the boom's bank and pitch as they lift clear.
+  const deck = surfaceHeight();
+  const airborne = T.MathUtils.smoothstep(h - deck, 0, 0.32);
+  const roll = bank * airborne,
+    pitch = tilt * airborne;
+  attachment.rotation.set(-roll, 0, -pitch, "XYZ");
   sling.quaternion.copy(attachment.quaternion).invert();
   sticks[0].rotation.x = (0.5 - $("th").value / 100) * 1.62;
   sticks[1].rotation.x = -$("pt").value * 0.0081;
@@ -650,6 +650,17 @@ function frame(now) {
   tail.rotation.z += dt * power * 127;
   sound(power);
   if (started) route?.update(state, dt);
+  const pinHeight =
+    rise +
+    hinge +
+    Math.cos(roll) *
+      ((mountHeight - axle) * Math.cos(pitch) - mountX * Math.sin(pitch));
+  pickup.update(
+    pinHeight - deck,
+    Math.abs(state.speed) > 0.005 ? state.speed : approachSpeed,
+    dt,
+    route?.loaded,
+  );
   $("goal").textContent = route?.goal() ?? "";
   if (camera === 1) {
     orbit.target.set(0, 0, R * 0.42);

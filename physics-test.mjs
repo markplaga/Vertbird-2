@@ -89,3 +89,47 @@ for (let i = 0; i < 240; i++) {
 assert.ok(minRoll < -0.04 && maxRoll > 0.04);
 assert.equal(vibratingPose(startup), startup);
 console.log("Startup rocking and stabilization passed");
+
+import * as T from "three";
+import { buildHook, mountHeight, landingHeight } from "./public/hook.mjs";
+const rig = buildHook(new T.Group());
+const vertices = rig.hook.children[0].geometry.attributes.position;
+for (const direction of [-1, 1])
+  for (const fps of [15, 60, 120])
+    for (const deck of [0, 0.11, 0.35, 1.14]) {
+      rig.reset();
+      const state = { ...initial(), h: deck + 1.1, speed: direction * 0.28 };
+      for (let frame = 0; frame < fps; frame++) {
+        step(state, 1 / fps, 0.32, 0, false, landingHeight(deck, false));
+        const clearance = state.h + mountHeight - deck;
+        rig.update(clearance, state.speed, 1 / fps, false);
+        const a = rig.hook.rotation.z;
+        assert.ok(a * direction <= 0);
+        if (a === 0) continue;
+        const sin = Math.sin(a),
+          cos = Math.cos(a);
+        let low = Infinity;
+        for (let i = 0; i < vertices.count; i++) {
+          low = Math.min(
+            low,
+            clearance + vertices.getX(i) * sin + vertices.getY(i) * cos,
+          );
+        }
+        assert.ok(low >= -1e-6, "hook penetrated deck");
+        assert.ok(low < 0.001, "hook missed deck");
+      }
+      assert.equal(state.h, deck);
+      const folded = rig.hook.rotation.z;
+      assert.ok(-direction * folded > 1.35);
+      rig.update(mountHeight, -direction * 0.1, 1 / fps, false);
+      assert.ok(Math.abs(rig.hook.rotation.z - folded) < 1e-10);
+      for (let frame = 0; frame < fps; frame++)
+        rig.update(1.2, 0, 1 / fps, false);
+      assert.ok(Math.abs(rig.hook.rotation.z) < 0.001);
+      rig.update(mountHeight, direction, 1 / fps, true);
+      assert.equal(rig.hook.rotation.z, 0);
+      assert.ok(landingHeight(deck, true) > deck);
+    }
+console.log(
+  "Forward and reverse hook folding, skid touchdown, lift-off and payload clearance passed",
+);
