@@ -15,7 +15,7 @@ import {
 } from "./scenery.mjs";
 import { rigCargo } from "./cargo.mjs";
 import { mountHeight, hookSeat } from "./hook.mjs";
-import { cm } from "./dynamics.mjs";
+import { cm, home } from "./dynamics.mjs";
 
 // Angles are absolute so the landing sites line up with the scenery on the rim.
 // Each row specifies the destination, its angle, deck height and pickup angles.
@@ -134,13 +134,17 @@ export function createRoute(i, R, model, sling, drift, label) {
       ...load,
       a,
       source,
+      loose: group(root),
       y,
       ring,
       k,
       depth: load.anchor.y - hookSeat.y - mountHeight,
     };
   });
-  let held, count, time, cleared;
+  let held, count, time, cleared, contactAngle, lastDrop, side;
+  const axis = new T.Vector3(0, 0, 1);
+  const seat = new T.Vector3();
+
   function move() {
     for (const l of loads)
       if (l.item.parent === l.source) {
@@ -151,11 +155,16 @@ export function createRoute(i, R, model, sling, drift, label) {
   }
   function reset() {
     count = time = 0;
-    held = null;
+    held = lastDrop = null;
+    contactAngle = 0;
+    side = -1;
     beacon.visible = true;
     beacon.position.x = slots[0];
-    for (const { source, item, y, ring } of loads) {
-      source.add(item);
+    for (const l of loads) {
+      const { source, item, y, ring } = l;
+      l.slide = null;
+      source.add(item, ring);
+      ring.position.set(0, y + 0.038, 0);
       item.position.set(0, y, 0);
       item.rotation.set(0, 0, 0);
       ring.visible = true;
@@ -172,6 +181,74 @@ export function createRoute(i, R, model, sling, drift, label) {
         level = Math.max(level, l.y);
     return level;
   }
+  // A loose load stays on the flight circle so it can be recovered even
+  // after a spill. Keep its marker independent of its original boat or pad.
+  function surface(a) {
+    return distance(a, home) < R * 0.12 ? 0.11 : floor(a);
+  }
+  function spill(s, hard) {
+    const l = held;
+    const world = l.item.getWorldPosition(new T.Vector3());
+    const start = Math.atan2(world.x, world.z);
+    const impact = Math.min(
+      1,
+      Math.abs(s.speed) + Math.max(0, -(s.lift || 0)) * 0.08,
+    );
+    // A sliding helicopter leaves the load behind. A near-vertical impact
+    // pushes it clear in the direction the hook was already folding.
+    // The simulated angle can exceed one turn. Keep the slide on the short arc.
+    const delta = s.angle - start;
+    let end =
+      start +
+      Math.atan2(Math.sin(delta), Math.cos(delta)) +
+      (side * (1.28 + impact * 0.5)) / R;
+    const occupied = (a) =>
+      loads.some(
+        (other) =>
+          other !== l &&
+          distance(
+            a,
+            other.item.parent === site
+              ? angle + Math.atan2(other.item.position.x, R)
+              : (other.slide?.end ?? other.angle),
+          ) < 1.1,
+      );
+    for (
+      let j = 0;
+      j < 5 && (occupied(end) || surface(end) > surface(start) + 0.06);
+      j++
+    )
+      end += (side * 0.48) / R;
+    l.loose.add(l.item, l.ring);
+    l.item.position.set(0, 0, 0);
+    l.ring.position.set(0, 0.038, 0);
+    l.slide = {
+      start,
+      end,
+      elapsed: 0,
+      duration: hard ? 0.36 : 0.26,
+      hop: hard ? 0.085 + impact * 0.12 : 0,
+      y: Math.max(surface(start), world.y),
+    };
+    lastDrop = l;
+    held = null;
+    contactAngle = 0;
+    settle(l, 0);
+  }
+  function settle(l, dt) {
+    const motion = l.slide;
+    motion.elapsed += dt;
+    const t = Math.min(1, motion.elapsed / motion.duration);
+    const a = motion.start + (motion.end - motion.start) * (1 - (1 - t) ** 2);
+    const y =
+      Math.max(
+        surface(a),
+        T.MathUtils.lerp(motion.y, surface(motion.end), t * t),
+      ) +
+      motion.hop * 4 * t * (1 - t);
+    place(l.loose, a, R, y);
+    l.ring.visible = !held && t === 1;
+  }
   const local = new T.Vector3();
   function aligned(l) {
     if (!l.ring.visible) return false;
@@ -186,36 +263,71 @@ export function createRoute(i, R, model, sling, drift, label) {
       Math.abs(local.y) < 0.18
     );
   }
-  function update(s, dt, fold = 0) {
+  function update(s, dt, fold = 0, previousLift = s.lift ?? 0) {
     if (count === loads.length) return;
     time += dt;
     move();
+    for (const l of loads) if (l.slide) settle(l, dt);
     const slow = Math.abs(s.speed) < 0.65;
     if (!held) {
       if (!slow || Math.abs(fold) > 0.12) return;
       const l = loads.find(aligned);
       if (!l) return;
       held = l;
+      side = s.speed < -0.005 ? 1 : -1;
+      l.slide = null;
+      lastDrop = null;
       cleared = !clearance;
       sling.add(l.item);
       l.item.position.copy(hookSeat).sub(l.anchor);
     } else {
       if ((s.h - 0.11) * cm >= clearance) cleared = true;
+      if (!contactAngle && Math.abs(s.speed) > 0.005)
+        side = -Math.sign(s.speed);
+      const hard = !slow || Math.min(previousLift, s.lift ?? 0) < -3.2;
+      const destination = angle + Math.atan2(slots[count], R);
       if (
-        !cleared ||
-        !slow ||
-        distance(s.angle, angle + Math.atan2(slots[count], R)) > 0.56 ||
-        s.h > height + held.depth + 0.25
-      )
-        return;
-      site.add(held.item);
-      held.item.position.set(slots[count], height + 0.025, 0);
-      held = null;
-      count++;
-      beacon.visible = count < loads.length;
-      beacon.position.x = slots[count] ?? 0;
+        cleared &&
+        !hard &&
+        distance(s.angle, destination) <= 0.56 &&
+        s.h <= height + held.depth + 0.25
+      ) {
+        site.add(held.item);
+        held.item.position.set(slots[count], height + 0.025, 0);
+        held = null;
+        contactAngle = 0;
+        count++;
+        beacon.visible = count < loads.length;
+        beacon.position.x = slots[count] ?? 0;
+      } else {
+        // Measure compression at the handle, including aircraft pitch.
+        // The deck supports the load, never the aircraft.
+        seat.copy(hookSeat);
+        sling.localToWorld(seat);
+        const bottom = seat.y - held.anchor.y;
+        const deck = surface(Math.atan2(seat.x, seat.z));
+        const compression = deck - bottom;
+        if (compression > 0 && (hard || compression > 0.22)) {
+          spill(s, hard);
+        } else {
+          const radius = hookSeat.length();
+          contactAngle =
+            compression > 0
+              ? side * Math.acos((-hookSeat.y - compression) / radius) -
+                Math.atan2(hookSeat.x, -hookSeat.y)
+              : 0;
+          held.item.position
+            .copy(hookSeat)
+            .applyAxisAngle(axis, contactAngle)
+            .sub(held.anchor);
+        }
+      }
     }
-    for (const l of loads) l.ring.visible = !held && l.item.parent === l.source;
+    for (const l of loads)
+      l.ring.visible =
+        !held &&
+        (l.item.parent === l.source ||
+          (l.slide && l.slide.elapsed >= l.slide.duration));
   }
   function goal() {
     if (count === loads.length)
@@ -226,6 +338,15 @@ export function createRoute(i, R, model, sling, drift, label) {
         " delivered in " +
         time.toFixed(1) +
         " s · Reset to retry"
+      );
+    if (lastDrop)
+      return (
+        count +
+        "/" +
+        loads.length +
+        " · Recover " +
+        lastDrop.label +
+        " at orange ring"
       );
     const targets = [
       ...new Set(loads.filter((l) => l.ring.visible).map((l) => l.label)),
@@ -245,6 +366,12 @@ export function createRoute(i, R, model, sling, drift, label) {
     update,
     goal,
     floor,
+    get contactAngle() {
+      return contactAngle;
+    },
+    get suspended() {
+      return !!held && !contactAngle;
+    },
     get depth() {
       return held?.depth ?? 0;
     },

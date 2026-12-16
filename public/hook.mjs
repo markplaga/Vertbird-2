@@ -7,9 +7,6 @@ export const mountHeight = 0.12,
   mountX = -0.245;
 // Center of a wire resting inside the curved tip, in hinge coordinates.
 export const hookSeat = new T.Vector3(-0.017, -0.636, 0);
-export function landingHeight(surface, depth = 0) {
-  return surface + depth;
-}
 export function buildHook(heli) {
   const sling = group(heli, mountX, mountHeight, 0);
   const hook = group(sling);
@@ -60,10 +57,11 @@ export function buildHook(heli) {
     hook.rotation.z = 0;
   }
   reset();
-  function update(clearance, speed, dt, loaded) {
+  function update(clearance, speed, dt, loaded, contactAngle = 0) {
     if (!touching && Math.abs(speed) > 0.005) side = -Math.sign(speed);
     if (loaded) {
-      angle = rate = 0;
+      angle = contactAngle;
+      rate = 0;
       touching = false;
     } else {
       // Keep the approach direction through the last few millimeters, even

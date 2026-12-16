@@ -472,7 +472,7 @@ import { cargoModels } from "./cargo.mjs";
 const cargo = cargoModels(sets);
 import { createRoute } from "./deliveries.mjs";
 const courses = [];
-import { buildHook, mountHeight, mountX, landingHeight } from "./hook.mjs";
+import { buildHook, mountHeight, mountX } from "./hook.mjs";
 const pickup = buildHook(heli);
 const { sling } = pickup;
 const applyRoom = makeRooms(scene, ground, sun, $("room"), R);
@@ -583,7 +583,7 @@ function frame(now) {
   prev = now;
   const groundHeight = surfaceHeight();
   const approachSpeed = state.speed;
-  const min = landingHeight(groundHeight, route?.depth);
+  const approachLift = state.lift;
   const previousAngle = state.angle;
   if (started)
     step(
@@ -591,14 +591,14 @@ function frame(now) {
       dt,
       +$("th").value / 100,
       +$("pt").value / 100,
-      !!route?.loaded,
-      min,
+      !!route?.suspended,
+      groundHeight,
     );
   // A low approach catches the edge. Climb to clear the deck before crossing.
   if (
     route &&
     route.floor(state.angle) > groundHeight + 0.1 &&
-    state.h < landingHeight(route.floor(state.angle), route.depth)
+    state.h < route.floor(state.angle)
   ) {
     state.angle = previousAngle;
     state.speed = 0;
@@ -630,13 +630,14 @@ function frame(now) {
     hinge +
     Math.cos(roll) *
       ((mountHeight - axle) * Math.cos(pitch) - mountX * Math.sin(pitch));
+  if (started) route?.update(state, dt, pickup.hook.rotation.z, approachLift);
   pickup.update(
     pinHeight - deck,
     Math.abs(state.speed) > 0.005 ? state.speed : approachSpeed,
     dt,
     route?.loaded,
+    route?.contactAngle,
   );
-  if (started) route?.update(state, dt, pickup.hook.rotation.z);
   $("goal").textContent = route?.goal() ?? "";
   if (camera === 1) {
     orbit.target.set(0, 0, R * 0.42);

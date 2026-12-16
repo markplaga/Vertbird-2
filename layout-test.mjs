@@ -61,7 +61,7 @@ for (const length of [50, 53.34, 55, 60, 65, 70]) {
     buildWorld(mode, R, new T.Group(), new T.Group(), models[mode], orange);
     const route = createRoute(mode, R, models[mode], sling, 0.12, "cargo");
     const [, angle, height, , clearance] = routes[mode];
-    const fly = (angle, h, speed = 0, fold = 0) => {
+    const fly = (angle, h, speed = 0, fold = 0, lift = 0, dt = 0) => {
       sling.rotation.y = angle;
       // At neutral pitch the straight arm still banks as the tip rises.
       const rise = h + axle - hinge;
@@ -73,7 +73,7 @@ for (const length of [50, 53.34, 55, 60, 65, 70]) {
           R * Math.cos(bank) + (axle - mountHeight) * Math.sin(bank),
         )
         .applyEuler(sling.rotation);
-      route.update({ angle, h, speed }, 0, fold);
+      route.update({ angle, h, speed, lift }, dt, fold);
     };
     const approach = (l) => l.angle + (l.anchor.x - mountX - hookSeat.x) / R;
     const homeBase = route.floor(home);
@@ -103,7 +103,7 @@ for (const length of [50, 53.34, 55, 60, 65, 70]) {
       );
       assert.equal(route.depth, load.depth);
       const n = route.delivered;
-      fly(home, 0.96);
+      fly(home, load.depth + 0.4);
       assert.equal(route.delivered, n);
       const dest = angle + Math.atan2([-1.18, 1.18, 0][n], R);
       assert.equal(route.floor(dest), height + 0.02);
@@ -125,6 +125,56 @@ for (const length of [50, 53.34, 55, 60, 65, 70]) {
     fly(approach(route.loads[1]), route.loads[1].y + route.loads[1].depth);
     assert.ok(route.loaded);
     route.reset();
+    for (const [direction, hard, speed] of [
+      [1, false, 0.21],
+      [-1, true, 0.21],
+      [1, true, 0.85],
+    ]) {
+      const load = route.loads[1];
+      const landing = home + direction * 4 * Math.PI;
+      const deck = 0.11;
+      const depth = load.depth;
+      fly(approach(load), load.y + depth);
+      assert.ok(route.loaded);
+      fly(landing, deck + depth + 0.32, direction * 0.25);
+      fly(
+        landing,
+        deck + depth - 0.085,
+        direction * speed,
+        0,
+        hard && speed < 0.65 ? -5 : -0.35,
+      );
+      if (!hard) {
+        assert.ok(route.loaded && !route.suspended);
+        assert.ok(route.contactAngle * direction < 0);
+        assert.ok(
+          Math.abs(load.item.getWorldPosition(new T.Vector3()).y - deck) < 1e-5,
+        );
+        fly(landing, deck + depth + 0.34);
+        assert.ok(route.loaded && route.suspended);
+        assert.equal(route.contactAngle, 0);
+        fly(landing, deck + depth - 0.31);
+      }
+      assert.ok(!route.loaded && !route.suspended);
+      assert.equal(route.delivered, 0);
+      assert.ok(load.slide);
+      assert.equal(load.slide.hop > 0, hard);
+      assert.ok(Math.abs(load.slide.end - load.slide.start) < 1);
+      for (let j = 0; j < 12; j++) fly(landing, deck, 0, 1.4, 0, 0.05);
+      assert.ok(load.ring.visible);
+      assert.ok(
+        Math.abs(load.loose.position.clone().setY(0).length() - R) < 1e-6,
+      );
+      assert.match(route.goal(), /Recover/);
+      const recover =
+        load.slide.end + (load.anchor.x - mountX - hookSeat.x) / R;
+      fly(recover, load.loose.position.y + depth);
+      assert.ok(route.loaded);
+      fly(angle, 4.25);
+      fly(angle + Math.atan2(-1.18, R), height + depth + 0.1);
+      assert.equal(route.delivered, 1);
+      route.reset();
+    }
     assert.equal(sling.children.length, 0);
     assert.equal(route.delivered, 0);
     assert.ok(
@@ -133,7 +183,7 @@ for (const length of [50, 53.34, 55, 60, 65, 70]) {
   }
 }
 console.log(
-  "72 routes passed, including 216 deliveries, height requirements and resets",
+  "72 routes passed, 216 regular deliveries and 216 landing, recovery and redelivery checks",
 );
 
 import {
