@@ -394,3 +394,8 @@ body {
     --travel: clamp(240px, 40dvh, 420px);
   }
 }
+.remote select {
+  width: 47%;
+  padding: 9px 4px;
+  font-size: 14px;
+}

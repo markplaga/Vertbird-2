@@ -38,6 +38,10 @@ const { chromium } = require("playwright");
         ),
     );
     await r.waitForSelector("#restore");
+    await r.selectOption("#room", { index: 3 });
+    await p.waitForFunction(
+      () => document.getElementById("room").selectedIndex === 3,
+    );
     await r.selectOption("#choose", { index: 2 });
     await p.waitForFunction(
       () => document.querySelector("#mode").selectedIndex === 2,

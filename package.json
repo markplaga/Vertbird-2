@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node physics-test.mjs && node check.cjs",
     "start": "npm run build && node server.cjs",
-    "build": "mkdir -p docs && cp public/*.html public/*.css docs && esbuild public/flight.js public/controls.js --bundle --format=esm --splitting --minify --outdir=docs --chunk-names=shared"
+    "build": "mkdir -p docs && cp -R public/rooms docs/ && cp public/*.html public/*.css docs && esbuild public/flight.js public/controls.js --bundle --format=esm --splitting --minify --outdir=docs --chunk-names=shared"
   },
   "repository": {
     "type": "git",

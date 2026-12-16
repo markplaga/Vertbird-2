@@ -123,6 +123,8 @@ export function display(a, r, angle = 0) {
     socket.send({
       t: "state",
       angle,
+      room: $("room").selectedIndex,
+      rooms: [...$("room").options].map((o) => o.text),
       modes: [...$("mode").options].map((o) => o.text),
       full: document.body.classList.contains("immersive"),
       mode: $("mode").selectedIndex,
@@ -138,6 +140,8 @@ import "./link.js";
 import QR from "qrcode";
 let last = 0;
 if (phone) {
+  $("room").onchange = () =>
+    socket?.send({ t: "cmd", c: "room" + $("room").selectedIndex });
   $("choose").onchange = () =>
     socket?.send({ t: "cmd", c: "mode" + $("choose").selectedIndex });
   document
@@ -162,6 +166,14 @@ if (phone) {
           $("choose").hidden = false;
         }
         if (m.t === "state") {
+          if (Array.isArray(m.rooms) && !$("room").length) {
+            $("room").replaceChildren(
+              ...m.rooms.map((label) => new Option(label)),
+            );
+            $("room").hidden = false;
+          }
+          if ($("room").selectedIndex !== m.room)
+            $("room").selectedIndex = m.room;
           document.body.classList.add("paired");
           $("restore").hidden = !m.full;
           $("audio").hidden = false;
@@ -216,6 +228,10 @@ if (phone) {
         }
 
         if (m.t === "cmd") {
+          if (/^room[0-3]$/.test(m.c)) {
+            $("room").selectedIndex = Number(m.c.slice(4));
+            $("room").onchange();
+          }
           if (m.c === "restore") leaveFullscreen();
           if (m.c === "sound") $("sound").click();
           if (/^mode[0-9]+$/.test(m.c)) {

@@ -2,6 +2,8 @@ import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { makeBoom } from "./boom.js";
+import { makeRooms } from "./rooms.js";
 import { set, display } from "./controls.js";
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(33, 1, 0.05, 100),
@@ -113,6 +115,7 @@ import {
   cm,
   radius as R,
   home as start,
+  span,
   initial,
   step,
   hinge,
@@ -234,7 +237,17 @@ const lead = new T.CatmullRomCurve3([
   new V(R * 0.62 - 0.21, 0.057, R * 0.99 - 1.42),
   new V(R * 0.62 - 0.1, 0.11, R * 0.99 - 0.77),
 ]);
-mesh(scene, new T.TubeGeometry(lead, 60, 0.043, 12, false), rubber);
+const flatLead = new T.TubeGeometry(lead, 60, 0.066, 12, false);
+const leadPos = flatLead.attributes.position;
+for (let j = 0; j <= 60; j++) {
+  const y = lead.getPointAt(j / 60).y;
+  for (let k = 0; k <= 12; k++) {
+    const i = j * 13 + k;
+    leadPos.setY(i, y + (leadPos.getY(i) - y) * 0.37 - 0.02);
+  }
+}
+flatLead.computeVertexNormals();
+mesh(scene, flatLead, rubber);
 const sticks = [];
 box(panel, black, 0, 0.435, 0, 1.12, 0.022, 1.73, 0.01);
 decal(
@@ -276,10 +289,7 @@ const pivot = group(scene, 0, hinge, 0),
   arm = group(pivot);
 box(pivot, orange, 0, 0.08, 0, 0.36, 0.34, 0.5, 0.05);
 rod(pivot, metal, [-0.2, 0, 0], [0.2, 0, 0], 0.067);
-rod(arm, metal, [0, 0, 0], [0, 0, R], 0.025);
-rod(arm, black, [0.046, 0, 0], [0.046, 0, R], 0.011);
-for (const z of [0.35, R - 0.44])
-  rod(arm, metal, [0, 0, z], [0, 0, z + 0.27], 0.049);
+const flex = makeBoom(arm, metal, black);
 const rotor = group(heli, 0, 0.98, 0),
   tail = group(heli, -1.72, 0.66, 0.09);
 ball(heli, orange, 0, 0.465, 0, 0.66, 0.39, 0.375);
@@ -709,6 +719,13 @@ const hook = mesh(
   -0.48,
   0,
 );
+const applyRoom = makeRooms(scene, ground, sun, $("room"), R);
+$("room").onchange = () => {
+  applyRoom(mission);
+  const url = new URL(location.href);
+  url.searchParams.set("room", $("room").value);
+  history.replaceState(null, "", url);
+};
 const lamp = add(heli, new T.PointLight(0xffdfad, 0, 5), 0.38, 0.08, 0);
 function resize() {
   cam.aspect = innerWidth / innerHeight;
@@ -720,7 +737,7 @@ function resize() {
     cam.updateProjectionMatrix();
   }
   orbit.target.set(-0.32, 0.25, R * 0.67);
-  cam.position.set(-0.32, R * 1.23, R * 2.56);
+  cam.position.set(-0.32, R * 0.87, R * 2.69);
   orbit.update();
 }
 onresize = resize;
@@ -753,11 +770,12 @@ function reset() {
   const night = mission === 4 || mission === 11;
   document.body.classList.toggle("night", night);
   scene.fog.color.set(night ? 0x172334 : 0xeeeae3);
-  scene.background.copy(scene.fog.color);
+
   scene.environmentIntensity = night ? 0.42 : 0.65;
   sun.intensity = night ? 0.68 : 2.3;
   lamp.intensity = night ? 3 : 0;
   floorMat.color.set(sets[mission][3]);
+  applyRoom(mission);
   camera = 0;
   resize();
 }
@@ -798,8 +816,10 @@ function frame(now) {
   step(state, dt, +$("th").value / 100, +$("pt").value / 100, phase === 1, min);
   const { angle, h, pitch, power, speed } = state;
   pivot.rotation.y = angle;
-  arm.rotation.x = -Math.asin((h + axle - hinge) / R);
-  heli.position.set(0, h - hinge, R * Math.cos(arm.rotation.x));
+  flex(state.bend);
+  const reach = span(state.bend);
+  arm.rotation.x = -Math.asin((h + axle - hinge) / reach);
+  heli.position.set(0, h - hinge, reach * Math.cos(arm.rotation.x));
   heli.rotation.z = -pitch * 0.38;
   heli.position.x = -axle * Math.sin(pitch * 0.38);
   heli.position.y += axle * (1 - Math.cos(pitch * 0.38));
@@ -874,9 +894,16 @@ function frame(now) {
       .copy(p)
       .add(new V(-2, 1.65, 4).applyAxisAngle(new V(0, 1, 0), angle));
     cam.lookAt(p);
-  } else if (near(start) > 0.29 || h > 3.25) {
-    orbit.target.lerp(new V(0, 0, R * 0.41), dt * 3);
-    cam.position.lerp(new V(0, R * 1.9, R * 3.25), dt * 3);
+  } else if (near(start) > 0.29 || h > 2.25) {
+    const climb = T.MathUtils.smoothstep(h, 2.25, 5.1);
+    orbit.target.lerp(
+      new V(0, R * 0.235 * climb, R * 0.41),
+      1 - Math.exp(-6 * dt),
+    );
+    cam.position.lerp(
+      new V(0, R * (1.23 - 0.22 * climb), R * (3.13 + 0.37 * climb)),
+      1 - Math.exp(-6 * dt),
+    );
     orbit.update();
   }
   if (now - last > 100) {

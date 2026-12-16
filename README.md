@@ -12,6 +12,22 @@ Run `npm ci` and `npm start` with Node 22 or newer. Open http://localhost:8080 o
 - Drag to orbit and scroll to zoom in the starting view. The camera button cycles through automatic, overhead and chase views. The music button enables synthesized motor sound.
 - Pick a mission to start the timer. Fly toward the small orange ring, release pitch to slow down and lower the hook until the cargo attaches. Raise throttle and return to H. Slow down and lower the load for automatic delivery. Reset retries the current mode.
 
+## Places to fly
+
+Switch the environment on either the simulator or the paired phone, including during fullscreen flight. This keeps the same mission and aircraft state. All three photographic settings use a 360° panorama for the background, reflections and ambient lighting. The tabletop and toy are 3D. The distant room stays fixed when the camera translates. Use [Studio](https://markplaga.github.io/Vertbird-2/docs/?room=3) for the original plain surface.
+
+| Setting | Panorama and tabletop from [Poly Haven](https://polyhaven.com/license) under CC0 |
+| --- | --- |
+| [Living room](https://markplaga.github.io/Vertbird-2/docs/?room=0) | [Lythwood Lounge](https://polyhaven.com/a/lythwood_lounge) and [Wood Table 001](https://polyhaven.com/a/wood_table_001) |
+| [Aircraft workshop](https://markplaga.github.io/Vertbird-2/docs/?room=1) | [Aircraft Workshop 01](https://polyhaven.com/a/aircraft_workshop_01) and [Metal Plate](https://polyhaven.com/a/metal_plate) |
+| [Back garden](https://markplaga.github.io/Vertbird-2/docs/?room=2) | [Suburban Garden](https://polyhaven.com/a/suburban_garden) and [Weathered Planks](https://polyhaven.com/a/weathered_planks) |
+
+## Boom flex
+
+Compare the arm at 50%, 70% and full power. With the helicopter hovering unloaded the arm is nearly straight. As lift rises the arm bows, its end-to-end reach contracts, and the aircraft moves inward. Reducing power lets it spring back with damped motion. The drive line and collars follow the same arc. The separate flat controller cable exits the front center of the housing.
+
+The [Air Police photo](https://i.ebayimg.com/images/g/CxIAAeSw71ZrIHKv/s-l1600.jpg) and [Night Patrol photo](https://i.ebayimg.com/images/g/EkQAAeSwSg5q2NOa/s-l1600.jpg) show a slight bow at rest. The [original set photo](https://i.ebayimg.com/images/g/dCMAAeSwmaVrIIJe/s-l1600.jpg) shows the control lead separately. These stills cannot establish the magnitude or cause of flex during powered flight. The response uses the player's report of high-power bending. The model conserves arm length and estimates deflection from excess rotor lift, payload, pitch, arm length and centrifugal tension. At full power without cargo or orbital motion, the 60 cm arm bows about 7.9 cm away from the straight line between its ends. This value is an estimate for gameplay.
+
 ## Phone
 
 Choose **Pair remote** on the display. Scan the QR code or open `remote.html` on the same site and enter the six digits. Keep the display tab visible. Anyone with the code can control this session. Reload the display to change the code.

@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
-import { initial, step, radius, cm } from "./public/dynamics.mjs";
+import {
+  initial,
+  step,
+  radius,
+  cm,
+  sectionAt,
+  span,
+} from "./public/dynamics.mjs";
 assert.equal(radius * cm, 60);
 function run(t, p = 0, loaded = false, fps = 60) {
   const s = initial();
@@ -21,4 +28,25 @@ step(s, 0.1, 0.5, 0, false, 0.11);
 assert.ok(s.h > h);
 console.log(
   "Hover, sensitivity, payload, reversing, inertia and frame-rate checks passed",
+);
+
+const loadedBoom = run(1);
+assert.ok(loadedBoom.bend > run(0.7).bend);
+assert.equal(run(0.5).bend, 0);
+assert.ok(span(loadedBoom.bend) < radius);
+for (const { bend } of [run(0), run(0.5), run(0.7), loadedBoom]) {
+  let sum = 0;
+  let prev = sectionAt(0, bend);
+  for (let i = 1; i <= 128; i++) {
+    const point = sectionAt(i / 128, bend);
+    sum += Math.hypot(point[0] - prev[0], point[1] - prev[1]);
+    prev = point;
+  }
+  assert.ok(Math.abs(sum - radius) < 0.0001);
+  assert.ok(Math.abs(prev[0]) < 1e-7 && Math.abs(prev[1] - span(bend)) < 1e-7);
+}
+for (let i = 0; i < 120; i++) step(loadedBoom, 1 / 60, 0.5, 0, false, 0.11);
+assert.ok(Math.abs(loadedBoom.bend) < 0.001);
+console.log(
+  "Boom length, attachment, excess lift and relaxation checks passed",
 );
